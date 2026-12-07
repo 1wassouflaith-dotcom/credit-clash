@@ -1,0 +1,9 @@
+{
+  "name": "credit-clash",
+  "version": "1.0.0",
+  "description": "Kahoot-style credit score quiz battle",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

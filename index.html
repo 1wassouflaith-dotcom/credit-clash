@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1068">
+<title>Credit Clash — the credit-score quiz battle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+:root{
+  --bg1:#120838;--bg2:#2a1068;--bg3:#0b5a8a;
+  --ink:#fff;--muted:#bdb6ee;--card:rgba(255,255,255,.09);--line:rgba(255,255,255,.16);
+  --green:#2de38a;--gold:#ffcf3e;--pink:#ff4d8d;--blue:#3db2ff;--red:#ff4d5e;--dark:#150a3a;
+  --a:#ff4d6d;--b:#3a86ff;--c:#ffb703;--d:#06d6a0;
+  --r:20px;
+  --font:"Baloo 2","Fredoka","Nunito",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:var(--font);color:var(--ink);background:linear-gradient(135deg,var(--bg1),var(--bg2) 55%,var(--bg3));background-attachment:fixed;overflow-x:hidden;font-weight:600;font-size:17px;line-height:1.25}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#bg i{position:absolute;bottom:-60px;font-style:normal;opacity:.11;animation:floatUp linear infinite;filter:blur(.3px)}
+@keyframes floatUp{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-120vh) rotate(360deg)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+
+#app{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;align-items:center;padding:22px 16px 40px;animation:fadeIn .35s ease both}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-12px) rotate(-1deg)}30%{transform:translateX(11px) rotate(1deg)}45%{transform:translateX(-9px)}60%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes shimmer{0%{background-position:0 50%}100%{background-position:200% 50%}}
+@keyframes spinY{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(45,227,138,.55)}50%{box-shadow:0 0 0 14px rgba(45,227,138,0)}}
+@keyframes flame{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.18) rotate(3deg)}}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes drop{0%{transform:translateY(-80px) scale(.6);opacity:0}60%{transform:translateY(8px) scale(1.1);opacity:1}100%{transform:none;opacity:1}}
+
+/* ---------- buttons / inputs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border-radius:16px;font-weight:800;font-size:1.1rem;color:var(--dark);background:linear-gradient(180deg,#5cf5a6,var(--green));box-shadow:0 6px 0 #139d5c,0 14px 24px rgba(0,0,0,.28);transition:transform .08s,box-shadow .08s,filter .2s;user-select:none}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #139d5c,0 6px 12px rgba(0,0,0,.28)}
+.btn[disabled]{filter:grayscale(.9) brightness(.7);cursor:not-allowed;transform:none}
+.btn.gold{background:linear-gradient(180deg,#ffe27a,var(--gold));box-shadow:0 6px 0 #c28f09,0 14px 24px rgba(0,0,0,.28)}
+.btn.gold:active{box-shadow:0 1px 0 #c28f09,0 6px 12px rgba(0,0,0,.28)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ghost:active{transform:scale(.97)}
+.btn.small{padding:8px 14px;font-size:.95rem;border-radius:12px;box-shadow:0 3px 0 #139d5c}
+.btn.small.ghost{box-shadow:inset 0 0 0 2px var(--line)}
+.btn.danger{background:linear-gradient(180deg,#ff7a86,var(--red));color:#fff;box-shadow:0 6px 0 #b02535}
+.btn.big{font-size:1.5rem;padding:18px 40px;border-radius:20px}
+.field{width:100%;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:rgba(0,0,0,.28);outline:0;font-weight:700;transition:border-color .2s,box-shadow .2s}
+.field:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(45,227,138,.2)}
+.field::placeholder{color:rgba(255,255,255,.4)}
+select.field{appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+select.field option{color:#111}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(8px)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:12px;align-items:center}
+.center{text-align:center}
+
+/* ---------- audio dock ---------- */
+#dock{position:fixed;top:12px;right:12px;z-index:80;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#dock .pill{display:flex;gap:6px;background:rgba(10,5,40,.65);border:2px solid var(--line);border-radius:999px;padding:5px;backdrop-filter:blur(10px)}
+#dock .pill button{width:42px;height:42px;border-radius:50%;background:transparent;font-size:1.25rem;transition:background .2s,transform .1s}
+#dock .pill button:hover{background:rgba(255,255,255,.14)}
+#dock .pill button:active{transform:scale(.9)}
+#dock .pill button.off{opacity:.55}
+#audioPanel{width:250px;background:rgba(10,5,40,.88);border:2px solid var(--line);border-radius:18px;padding:14px;display:none;flex-direction:column;gap:10px;backdrop-filter:blur(12px);animation:pop .25s ease both;transform-origin:top right}
+#audioPanel.open{display:flex}
+#audioPanel h4{margin:0;font-size:.9rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.trackbtn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);text-align:left;font-weight:700}
+.trackbtn.on{background:linear-gradient(90deg,rgba(45,227,138,.3),rgba(45,227,138,.08));box-shadow:inset 0 0 0 2px var(--green)}
+#audioPanel input[type=range]{width:100%;accent-color:var(--green)}
+.switch{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.switch button{width:50px;height:28px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;transition:background .2s}
+.switch button::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch button.on{background:var(--green)}
+.switch button.on::after{transform:translateX(22px)}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:16px}
+.eq b{width:3px;background:var(--green);border-radius:2px;animation:eq .8s ease-in-out infinite}
+.eq b:nth-child(2){animation-delay:.2s}.eq b:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);background:#fff;color:var(--dark);padding:12px 20px;border-radius:14px;font-weight:800;z-index:90;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast.err{background:var(--red);color:#fff}
+#netbar{position:fixed;top:0;left:0;right:0;background:var(--gold);color:var(--dark);text-align:center;font-weight:800;padding:6px;z-index:95;transform:translateY(-100%);transition:.3s}
+#netbar.show{transform:none}
+
+/* ---------- home ---------- */
+.logo{font-size:clamp(2.6rem,9vw,5rem);font-weight:900;line-height:.95;text-align:center;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,var(--gold),var(--green),#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 5s linear infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.logo small{display:block;font-size:.34em;letter-spacing:.3em;color:var(--muted);-webkit-text-fill-color:var(--muted);margin-top:8px;font-weight:700}
+.logo-card{font-size:4.2rem;animation:bounce 2.2s ease-in-out infinite;display:inline-block;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35))}
+.home-wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:22px;margin:auto;align-items:stretch}
+.pin-input{text-align:center;font-size:2rem;letter-spacing:.35em;font-weight:900;padding:16px 8px 16px 20px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;font-size:.85rem;color:var(--muted)}
+.how div{background:var(--card);border-radius:14px;padding:10px 6px;border:1px solid var(--line)}
+.how b{display:block;font-size:1.5rem}
+
+/* ---------- avatar / name ---------- */
+.avatars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%}
+.avatars button{aspect-ratio:1;border-radius:16px;background:var(--card);font-size:1.8rem;box-shadow:inset 0 0 0 2px var(--line);transition:transform .15s}
+.avatars button:hover{transform:scale(1.1)}
+.avatars button.on{background:linear-gradient(135deg,rgba(45,227,138,.45),rgba(61,178,255,.35));box-shadow:inset 0 0 0 3px var(--green);animation:pulse 1.4s infinite}
+
+/* ---------- builder ---------- */
+.builder{width:100%;max-width:860px;display:flex;flex-direction:column;gap:16px}
+.builder-top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-weight:800}
+.chip.on{background:var(--green);color:var(--dark);box-shadow:none}
+.qcard{position:relative;display:flex;flex-direction:column;gap:10px;animation:slideUp .3s ease both}
+.qhead{display:flex;align-items:center;gap:8px}
+.qnum{width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--dark);display:grid;place-items:center;font-weight:900}
+.qhead .sp{flex:1}
+.icon-btn{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.1);font-size:1rem}
+.icon-btn:hover{background:rgba(255,255,255,.2)}
+.opt{display:flex;align-items:center;gap:10px;border-radius:14px;padding:4px 6px 4px 4px;border-left:8px solid var(--oc)}
+.opt input[type=text]{flex:1;border:0;background:rgba(0,0,0,.25);border-radius:10px;padding:10px 12px;outline:0}
+.opt input[type=text]:focus{box-shadow:0 0 0 2px var(--oc)}
+.opt .ok{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px var(--line);font-size:1rem;display:grid;place-items:center}
+.opt .ok.on{background:var(--green);color:var(--dark);box-shadow:none;animation:pop .3s ease both}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}}
+.launchbar{position:sticky;bottom:0;display:flex;gap:12px;justify-content:space-between;align-items:center;padding:14px;margin:0 -8px;background:rgba(18,8,56,.92);backdrop-filter:blur(10px);border-top:2px solid var(--line);border-radius:18px 18px 0 0;z-index:5}
+.modal{position:fixed;inset:0;background:rgba(5,2,25,.78);display:grid;place-items:center;z-index:70;padding:16px}
+.modal .card{width:100%;max-width:640px;background:#241160;display:flex;flex-direction:column;gap:12px;animation:pop .25s ease both}
+.modal textarea{min-height:240px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+
+/* ---------- game common ---------- */
+#game{width:100%;flex:1;display:flex;flex-direction:column;align-items:center}
+.gscreen{width:100%;flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;animation:fadeIn .35s ease both}
+.topbar{width:100%;max-width:1200px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-right:140px}
+.badge{padding:8px 16px;border-radius:99px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px var(--line);font-weight:800}
+.badge.gold{background:var(--gold);color:var(--dark);box-shadow:none}
+
+/* gauge */
+.gauge{position:relative;width:100%;max-width:360px;margin:0 auto}
+.gauge svg{width:100%;display:block;overflow:visible}
+.gauge .needle{transform-box:view-box;transform-origin:100px 100px;transition:transform 1.5s cubic-bezier(.2,1.5,.35,1)}
+.gauge .score{text-align:center;line-height:1;margin-top:2px}
+.gauge .score b{display:block;font-size:clamp(2.6rem,9vw,3.6rem);font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
+.gauge .score span{display:inline-block;margin-top:2px;padding:3px 14px;border-radius:99px;font-weight:900;font-size:.95rem;color:var(--dark);transition:background .5s}
+.gauge.sm{max-width:230px}
+.gauge.sm .score b{font-size:2.1rem}
+.gauge.sm .score span{font-size:.75rem;padding:1px 10px}
+
+/* lobby (host) */
+.lobby-host{width:100%;max-width:1200px;display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:22px;align-items:start}
+@media(max-width:900px){.lobby-host{grid-template-columns:1fr}.topbar{padding-right:0;padding-top:50px}}
+.pinbox{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.pinbox .url{font-size:1.15rem;background:rgba(0,0,0,.3);padding:8px 14px;border-radius:12px;word-break:break-all}
+.pinbox .pin{display:flex;gap:8px;justify-content:center}
+.pinbox .pin b{display:grid;place-items:center;width:clamp(44px,7vw,62px);height:clamp(64px,10vw,86px);font-size:clamp(2.2rem,6vw,3.6rem);font-weight:900;border-radius:14px;background:#fff;color:var(--dark);box-shadow:0 6px 0 #b9b2e6;animation:drop .6s cubic-bezier(.3,1.4,.5,1) both}
+#qr{background:#fff;border-radius:14px;padding:8px;line-height:0}
+.bubbles{display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;min-height:220px}
+.bubble{position:relative;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 10px;border-radius:99px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px var(--line);font-weight:800;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
+.bubble .em{font-size:1.7rem;animation:wobble 2.4s ease-in-out infinite}
+.bubble.off{opacity:.45}
+.bubble .x{display:none;position:absolute;top:-8px;right:-4px;width:24px;height:24px;border-radius:50%;background:var(--red);font-size:.8rem}
+.bubble:hover .x{display:block}
+.waiting-dots span{display:inline-block;animation:bounce 1s infinite}
+.waiting-dots span:nth-child(2){animation-delay:.15s}.waiting-dots span:nth-child(3){animation-delay:.3s}
+
+/* player lobby */
+.me-card{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:420px}
+.me-av{font-size:5rem;animation:bounce 1.8s ease-in-out infinite;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35))}
+.me-name{font-size:1.9rem;font-weight:900}
+.tip{background:var(--card);border-radius:16px;padding:14px 16px;border:2px solid var(--line);font-size:.98rem;animation:slideUp .4s ease both}
+
+/* countdown */
+.cd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.cd .n{font-size:min(36vw,16rem);font-weight:900;line-height:1;text-shadow:0 10px 0 rgba(0,0,0,.25);animation:pop .55s cubic-bezier(.3,1.5,.5,1) both}
+.cd .qn{font-size:1.5rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.cd .t{font-size:clamp(1.3rem,3vw,2rem)}
+
+/* question (host) */
+.timer{position:relative;width:96px;height:96px}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:10}
+.timer .bgc{stroke:rgba(255,255,255,.18)}
+.timer .fg{stroke:var(--green);stroke-linecap:round;transition:stroke .3s}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:2.2rem;font-weight:900}
+.timer.low .fg{stroke:var(--red)}.timer.low b{color:var(--red);animation:pulse .5s infinite}
+.qtext{width:100%;max-width:1100px;text-align:center;font-size:clamp(1.6rem,4vw,3rem);font-weight:900;line-height:1.15;padding:26px 28px;background:#fff;color:var(--dark);border-radius:24px;box-shadow:0 8px 0 #b9b2e6;animation:pop .4s ease both}
+.answers{width:100%;max-width:1100px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ans{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;background:var(--ac);color:#fff;font-weight:800;font-size:clamp(1.05rem,2.3vw,1.7rem);text-align:left;box-shadow:0 7px 0 var(--ad);min-height:84px;overflow:hidden;animation:slideUp .45s ease both;transition:transform .2s,opacity .4s,filter .4s}
+.ans .ic{font-size:1.9em;line-height:1;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}
+.ans .lt{flex:none;width:34px;height:34px;border-radius:10px;background:rgba(0,0,0,.22);display:grid;place-items:center;font-size:1rem;font-weight:900}
+.ans .tx{flex:1;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ans.c0{--ac:var(--a);--ad:#b3243f}.ans.c1{--ac:var(--b);--ad:#1f56b8}.ans.c2{--ac:var(--c);--ad:#b27f00;color:#2b1d00}.ans.c3{--ac:var(--d);--ad:#058a68;color:#032b21}
+.ans.c2 .tx,.ans.c3 .tx{text-shadow:none}
+.ans .bar{position:absolute;left:0;bottom:0;height:7px;background:rgba(255,255,255,.85);width:0;transition:width 1s cubic-bezier(.2,.9,.3,1)}
+.ans .cnt{flex:none;font-size:1.6rem;font-weight:900;background:rgba(0,0,0,.25);border-radius:12px;padding:2px 12px;min-width:46px;text-align:center}
+.ans.dim{opacity:.3;filter:grayscale(.7);transform:scale(.97)}
+.ans.right{transform:scale(1.03);box-shadow:0 7px 0 var(--ad),0 0 0 5px #fff,0 0 40px rgba(255,255,255,.55);animation:pulse 1s ease 2}
+.ans.right::after{content:"✔";position:absolute;right:16px;top:8px;font-size:1.8rem;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ans.mine{box-shadow:0 7px 0 var(--ad),0 0 0 5px #fff}
+.answers.player{grid-template-columns:1fr;max-width:520px;gap:12px}
+.answers.player .ans{min-height:76px;cursor:pointer;font-size:1.2rem}
+.answers.player .ans:active{transform:translateY(4px);box-shadow:0 3px 0 var(--ad)}
+.answers.locked .ans:not(.mine){opacity:.35;pointer-events:none;filter:grayscale(.6)}
+.tbar{width:100%;max-width:520px;height:14px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:99px;transform-origin:left}
+.tbar.low i{background:var(--red)}
+.pq{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.pq .qtext{font-size:1.35rem;padding:16px 18px;border-radius:20px}
+.locked-msg{display:none;flex-direction:column;align-items:center;gap:8px;margin-top:6px;animation:pop .4s ease both}
+.locked .locked-msg{display:flex}
+.coinspin{font-size:3rem;animation:spinY 1.2s linear infinite}
+
+.expl{width:100%;max-width:1100px;display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.1);border:2px solid var(--gold);border-radius:20px;padding:16px 20px;font-size:clamp(1rem,2vw,1.35rem);animation:slideUp .5s .3s ease both}
+.expl .ic{font-size:2rem}
+.statline{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.statline .badge b{margin-right:4px}
+
+/* reveal (player) */
+.pres{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.pres .head{font-size:clamp(2rem,8vw,2.8rem);font-weight:900;line-height:1.05;animation:pop .5s ease both}
+.pres.wrong .head,.pres.missed .head{animation:shake .6s ease both}
+.delta{font-size:3.6rem;font-weight:900;font-variant-numeric:tabular-nums;animation:drop .6s .2s cubic-bezier(.3,1.4,.5,1) both}
+.pres.right .delta{color:var(--green)}.pres.wrong .delta,.pres.missed .delta{color:var(--red)}
+.breakdown{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.breakdown .badge{font-size:.9rem;padding:5px 12px;animation:pop .4s both}
+.tierup{padding:10px 20px;border-radius:99px;font-weight:900;font-size:1.2rem;color:var(--dark);background:linear-gradient(90deg,var(--gold),#fff,var(--gold));background-size:200% 100%;animation:pop .5s 1.3s both,shimmer 1.5s 1.3s linear infinite}
+.tierdown{padding:8px 18px;border-radius:99px;font-weight:900;background:rgba(255,77,94,.25);box-shadow:inset 0 0 0 2px var(--red);animation:pop .5s 1.3s both}
+.streak{font-size:1.15rem;font-weight:900;animation:pop .4s .6s both}
+.streak .f{display:inline-block;animation:flame .6s infinite}
+.rankline{font-size:1.15rem}
+.rankline b{color:var(--gold);font-size:1.4rem}
+.pbg-right{background:radial-gradient(circle at 50% 0,rgba(45,227,138,.35),transparent 60%)}
+.pbg-wrong{background:radial-gradient(circle at 50% 0,rgba(255,77,94,.4),transparent 60%)}
+.pbg-missed{background:radial-gradient(circle at 50% 0,rgba(180,180,200,.3),transparent 60%)}
+.pres-wrap{position:relative;width:100%;flex:1;display:flex;flex-direction:column;align-items:center;gap:14px}
+
+/* leaderboard */
+.board{position:relative;width:100%;max-width:900px;overflow:hidden}
+.brow{position:absolute;left:0;right:0;height:66px;display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:18px;background:var(--card);border:2px solid var(--line);transition:top .9s cubic-bezier(.3,1.2,.4,1),opacity .5s}
+.brow .rk{width:34px;font-size:1.5rem;font-weight:900;text-align:center;color:var(--gold)}
+.brow .av{font-size:2rem}
+.brow .nm{width:clamp(90px,18vw,180px);font-weight:900;font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .meter{flex:1;height:22px;border-radius:99px;background:rgba(0,0,0,.3);overflow:hidden}
+.brow .meter i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.2s cubic-bezier(.2,.9,.3,1),background .6s}
+.brow .sc{width:70px;text-align:right;font-weight:900;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.brow .dl{width:64px;text-align:center;font-weight:900;font-size:1rem;border-radius:10px;padding:3px 0}
+.brow .dl.up{background:rgba(45,227,138,.25);color:var(--green)}.brow .dl.dn{background:rgba(255,77,94,.25);color:#ff8d98}.brow .dl.zz{opacity:.4}
+.brow.me{box-shadow:0 0 0 3px var(--gold)}
+.brow.r1{background:linear-gradient(90deg,rgba(255,207,62,.3),var(--card))}
+
+/* final */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;width:100%;max-width:860px;min-height:330px;margin-top:6px}
+.pod{flex:1;max-width:240px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pod .who{display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;animation:drop .7s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:var(--wd)}
+.pod .who .av{font-size:3.4rem}.pod .who .nm{font-weight:900;font-size:1.3rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .who .sc{font-weight:900;font-size:1.6rem;color:var(--gold)}
+.pod .who .tr{font-size:.8rem;padding:1px 10px;border-radius:99px;color:var(--dark);font-weight:900}
+.pod .col{width:100%;border-radius:18px 18px 0 0;display:grid;place-items:start center;padding-top:10px;font-size:2.8rem;font-weight:900;transform-origin:bottom;transform:scaleY(0);animation:rise .7s cubic-bezier(.3,1.2,.4,1) forwards;animation-delay:var(--cd)}
+.pod.p1 .col{height:200px;background:linear-gradient(180deg,#ffe27a,#d59e0c)}
+.pod.p2 .col{height:150px;background:linear-gradient(180deg,#e8ecf5,#98a2bb)}
+.pod.p3 .col{height:110px;background:linear-gradient(180deg,#f0b27a,#b06a2b)}
+.rest{width:100%;max-width:700px;display:flex;flex-direction:column;gap:8px}
+.rest .rr{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;background:var(--card);animation:slideUp .4s both}
+.rest .rr .sc{margin-left:auto;font-weight:900}
+.rest .rr.me{box-shadow:0 0 0 2px var(--gold)}
+.report{width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.stats3 div{background:var(--card);border-radius:16px;padding:12px 6px;text-align:center;border:2px solid var(--line)}
+.stats3 b{display:block;font-size:1.8rem}
+.stats3 span{font-size:.8rem;color:var(--muted)}
+.bigrank{font-size:4rem;font-weight:900;line-height:1;animation:pop .6s both}
+.hostbar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:auto;padding-top:8px}
+
+@media(max-width:700px){#game{padding-top:46px}.screen{padding-left:12px;padding-right:12px}}
+.badge.clock{font-variant-numeric:tabular-nums;background:rgba(255,207,62,.18);box-shadow:inset 0 0 0 2px var(--gold)}
+.badge.clock.low{background:rgba(255,77,94,.3);box-shadow:inset 0 0 0 2px var(--red);animation:pulse .8s infinite}
+.est{font-size:.9rem}.est.bad{color:#ff8d98}
+
+/* ---- desktop-first player layout ---- */
+.home-wrap{max-width:520px}
+.pq{max-width:980px}
+.pq .qtext{font-size:clamp(1.5rem,2.8vw,2.3rem);padding:22px 26px}
+.answers.player{grid-template-columns:1fr 1fr;max-width:980px;gap:14px}
+.answers.player .ans{min-height:96px;font-size:clamp(1.1rem,1.9vw,1.55rem)}
+.answers.player .ans:hover{transform:translateY(-3px);filter:brightness(1.08)}
+.tbar{max-width:980px}
+.pres{max-width:680px}
+.pres .gauge{max-width:440px}
+.report{max-width:620px}
+.me-card{max-width:560px}
+.me-card .gauge{max-width:400px}
+.kbhint{font-size:.9rem;color:var(--muted)}
+@media(max-width:700px){.answers.player{grid-template-columns:1fr}}
+.pq>.row:first-child{padding-right:120px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="fx"></canvas>
+<div id="netbar">Reconnecting…</div>
+<div id="toast"></div>
+
+<div id="dock">
+  <div class="pill">
+    <button id="btnMusic" title="Music on/off" aria-label="Toggle music">🎵</button>
+    <button id="btnPanel" title="Sound settings" aria-label="Sound settings">⚙️</button>
+  </div>
+  <div id="audioPanel">
+    <h4>Music</h4>
+    <div id="tracks"></div>
+    <h4>Volume</h4>
+    <input id="vol" type="range" min="0" max="100" value="60" aria-label="Volume">
+    <div class="switch"><span>🔊 Sound effects</span><button id="swSfx" class="on" aria-label="Toggle sound effects"></button></div>
+  </div>
+</div>
+
+<div id="app">
+  <!-- HOME -->
+  <section class="screen" id="s-home">
+    <div class="home-wrap">
+      <div class="center">
+        <div class="logo-card">💳</div>
+        <h1 class="logo">CREDIT CLASH<small>THE CREDIT-SCORE QUIZ BATTLE</small></h1>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <input id="pinIn" class="field pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Game PIN" autocomplete="off" aria-label="Game PIN">
+        <button id="btnJoin" class="btn big">Join game →</button>
+      </div>
+      <button id="btnHost" class="btn ghost">🎤 Host a game</button>
+      <div class="how">
+        <div><b>✅</b>Right answer<br>score climbs</div>
+        <div><b>❌</b>Wrong answer<br>score drops</div>
+        <div><b>👑</b>Highest credit<br>score wins</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOIN: nickname -->
+  <section class="screen" id="s-name">
+    <div class="home-wrap">
+      <div class="center">
+        <div class="badge gold" id="joinTitle" style="display:inline-block">Game</div>
+        <h2 style="font-size:2.2rem;margin-top:12px">Who are you?</h2>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;align-items:center">
+        <div class="row" style="width:100%">
+          <input id="nameIn" class="field" maxlength="14" placeholder="Nickname" autocomplete="off" aria-label="Nickname">
+          <button id="btnDice" class="btn ghost small" title="Random name" aria-label="Random name">🎲</button>
+        </div>
+        <div class="avatars" id="avatars"></div>
+        <button id="btnGo" class="btn big" style="width:100%">Let's go! 🚀</button>
+      </div>
+      <button id="btnBackHome" class="btn ghost small" style="align-self:center">← Back</button>
+    </div>
+  </section>
+
+  <!-- HOST: builder -->
+  <section class="screen" id="s-build">
+    <div class="builder">
+      <div class="builder-top">
+        <h2 style="font-size:2rem">🎤 Create your game</h2>
+        <button id="bBack" class="btn ghost small">← Back</button>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <label class="muted" for="bTitle">Game title</label>
+        <input id="bTitle" class="field" maxlength="60" placeholder="e.g. Credit Score Showdown">
+        <label class="muted">Default time per question</label>
+        <div class="chips" id="bTimes"></div>
+        <label class="muted">Max game length (the game always ends on time)</label>
+        <div class="chips" id="bMax"></div>
+        <div class="est" id="bEst"></div>
+      </div>
+      <div id="bList" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div class="row" style="flex-wrap:wrap">
+        <button id="bAdd" class="btn gold small">＋ Add question</button>
+        <button id="bSample" class="btn ghost small">📚 Load sample deck</button>
+        <button id="bIO" class="btn ghost small">↔ Import / Export</button>
+        <button id="bClear" class="btn ghost small">🗑 Clear all</button>
+      </div>
+      <div class="launchbar">
+        <div><b id="bCount">0 questions</b><div class="muted" style="font-size:.85rem">Everyone starts at 600. Right answers raise the score, wrong ones lower it.</div></div>
+        <button id="bLaunch" class="btn big">Create game 🚀</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME (host or player) -->
+  <section class="screen" id="s-game"><div id="game"></div></section>
+</div>
+
+<div class="modal" id="ioModal" hidden>
+  <div class="card">
+    <h3>Import / Export questions</h3>
+    <p class="muted" style="font-size:.9rem">Copy this text to save or share your deck, or paste a deck here and press Import. Format: JSON list of <code>{text, options[4], correct (0-3), explanation, time}</code>.</p>
+    <textarea id="ioText" class="field" spellcheck="false"></textarea>
+    <div class="row" style="justify-content:flex-end;flex-wrap:wrap">
+      <button id="ioCopy" class="btn ghost small">Copy</button>
+      <button id="ioImport" class="btn gold small">Import</button>
+      <button id="ioClose" class="btn ghost small">Close</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ===================== AUDIO: generative music + sound effects (Web Audio, no files) ===================== */
+const AudioEng = (() => {
+  let ctx = null, master, musicBus, sfxBus, noiseBuf, comp;
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('cc_audio') || '{}'); } catch (e) { return {}; } })();
+  const prefs = Object.assign({ music: true, sfx: true, vol: 0.6, track: 0 }, saved);
+  const save = () => { try { localStorage.setItem('cc_audio', JSON.stringify(prefs)); } catch (e) {} };
+  let timer = null, step = 0, nextTime = 0, playing = false, level = 1; // level 0 calm,1 normal,2 intense
+
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const P = (a) => a; // readability
+  const TRACKS = [
+    { name: 'Lofi Vault', icon: '🌙', bpm: 82, swing: 0.2,
+      chords: [[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]], bass: [36,33,29,31],
+      bassPat: [0,null,null,null,null,null,12,null,0,null,null,null,null,null,7,null],
+      kick: [0,10], snare: [4,12], hat: [2,6,10,14], hat16: [],
+      arp: [0,null,2,null,1,null,3,null,2,null,1,null,0,null,3,null], arpOct: 12, arpType: 'triangle', pad: true, stab: [] },
+    { name: 'Arcade Hustle', icon: '🕹️', bpm: 126, swing: 0,
+      chords: [[57,60,64],[53,57,60],[60,64,67],[55,59,62]], bass: [33,29,36,31],
+      bassPat: [0,null,0,null,12,null,0,null,0,null,0,null,12,null,7,null],
+      kick: [0,4,8,12], snare: [4,12], hat: [2,6,10,14], hat16: [1,3,5,7,9,11,13,15],
+      arp: [0,1,2,1,0,1,2,1,0,1,2,1,2,1,0,1], arpOct: 12, arpType: 'square', pad: false, stab: [] },
+    { name: 'Wall Street Funk', icon: '📈', bpm: 104, swing: 0.12,
+      chords: [[62,65,69,72],[59,62,65,67],[60,64,67,71],[57,61,64,67]], bass: [38,31,36,33],
+      bassPat: [0,null,null,0,null,0,null,12,0,null,null,null,7,null,5,null],
+      kick: [0,7,10], snare: [4,12], hat: [0,2,4,6,8,10,12,14], hat16: [],
+      arp: [], arpOct: 12, arpType: 'triangle', pad: true, stab: [3,6,10,13] },
+  ];
+
+  function init() {
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try {
+      ctx = new AC();
+      comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.ratio.value = 4;
+      master = ctx.createGain(); master.gain.value = prefs.vol;
+      musicBus = ctx.createGain(); musicBus.gain.value = prefs.music ? 0.5 : 0;
+      sfxBus = ctx.createGain(); sfxBus.gain.value = prefs.sfx ? 0.9 : 0;
+      musicBus.connect(master); sfxBus.connect(master); master.connect(comp); comp.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { ctx = null; return false; }
+    return true;
+  }
+
+  // ---- synth voices ----
+  function env(g, t, a, d, peak, end = 0.0001) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + a);
+    g.gain.exponentialRampToValueAtTime(end, t + a + d);
+  }
+  function tone(type, f, t, dur, vol, bus, opts = {}) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (opts.slideTo) o.frequency.exponentialRampToValueAtTime(opts.slideTo, t + dur);
+    if (opts.detune) o.detune.value = opts.detune;
+    let last = o;
+    if (opts.lp) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = opts.lp; o.connect(lp); last = lp; }
+    env(g, t, opts.a || 0.008, dur, vol);
+    last.connect(g); g.connect(bus || musicBus);
+    o.start(t); o.stop(t + (opts.a || 0.008) + dur + 0.05);
+  }
+  function noise(t, dur, vol, hpf, bus, bp) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(), g = ctx.createGain();
+    if (bp) { f.type = 'bandpass'; f.frequency.value = bp; f.Q.value = 1.2; } else { f.type = 'highpass'; f.frequency.value = hpf; }
+    env(g, t, 0.003, dur, vol);
+    s.connect(f); f.connect(g); g.connect(bus || musicBus);
+    s.start(t); s.stop(t + dur + 0.05);
+  }
+  const kick = (t, v = 0.8) => tone('sine', 150, t, 0.2, v, musicBus, { slideTo: 42, a: 0.002 });
+  const snare = (t, v = 0.28) => { noise(t, 0.16, v, 1800); tone('triangle', 190, t, 0.1, v * 0.6, musicBus, { slideTo: 120 }); };
+  const hat = (t, v = 0.1) => noise(t, 0.04, v, 7000);
+
+  function playStep(T, s, t, spb) {
+    const bar = Math.floor(s / 16) % T.chords.length, pos = s % 16, chord = T.chords[bar];
+    if (level >= 1 || pos % 8 === 0) {
+      if (T.kick.includes(pos)) kick(t, level === 0 ? 0.45 : 0.8);
+      if (T.snare.includes(pos) && level >= 1) snare(t, 0.22);
+      if (T.hat.includes(pos)) hat(t, level === 0 ? 0.05 : 0.09);
+      if (level >= 2 && T.hat16.includes(pos)) hat(t, 0.05);
+    }
+    const b = T.bassPat[pos];
+    if (b !== null && b !== undefined) tone('triangle', hz(T.bass[bar] + b), t, spb * 2.6, 0.55, musicBus, { lp: 700, a: 0.01 });
+    if (pos === 0 && T.pad) {
+      chord.forEach((n, i) => {
+        const dur = spb * 15;
+        tone('sawtooth', hz(n), t, dur, 0.05, musicBus, { lp: 900, a: spb * 4, detune: (i - 1.5) * 5 });
+      });
+    }
+    if (T.stab.includes(pos) && level >= 1) chord.forEach((n) => tone('square', hz(n), t, spb * 1.2, 0.035, musicBus, { lp: 2200 }));
+    const ai = T.arp[pos];
+    if (ai !== null && ai !== undefined && level >= 1) {
+      const n = chord[ai % chord.length] + T.arpOct;
+      tone(T.arpType, hz(n), t, spb * 1.6, T.arpType === 'square' ? 0.05 : 0.11, musicBus, { lp: 3200, a: 0.004 });
+    } else if (ai !== null && ai !== undefined && level === 0 && pos % 4 === 0) {
+      tone('triangle', hz(chord[ai % chord.length] + T.arpOct), t, spb * 2, 0.06, musicBus, { lp: 2000 });
+    }
+  }
+
+  function tick() {
+    const T = TRACKS[prefs.track], spb = 60 / T.bpm / 4;
+    while (nextTime < ctx.currentTime + 0.18) {
+      const t = nextTime + (step % 2 ? spb * T.swing : 0);
+      playStep(T, step, t, spb);
+      nextTime += spb; step++;
+    }
+  }
+  function startLoop() {
+    if (!ctx || playing) return;
+    playing = true; step = 0; nextTime = ctx.currentTime + 0.1;
+    timer = setInterval(tick, 30);
+  }
+  function stopLoop() { clearInterval(timer); timer = null; playing = false; }
+
+  function fade(bus, to, secs = 0.3) {
+    if (!ctx) return;
+    bus.gain.cancelScheduledValues(ctx.currentTime);
+    bus.gain.setTargetAtTime(to, ctx.currentTime, secs / 3);
+  }
+
+  const api = {
+    prefs, TRACKS,
+    unlock() {
+      if (!init()) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (prefs.music) { fade(musicBus, 0.5); startLoop(); }
+    },
+    setMusic(on) {
+      prefs.music = on; save();
+      if (!init()) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (on) { startLoop(); fade(musicBus, 0.5); }
+      else { fade(musicBus, 0, 0.25); setTimeout(() => { if (!prefs.music) stopLoop(); }, 500); }
+    },
+    setSfx(on) { prefs.sfx = on; save(); if (ctx) fade(sfxBus, on ? 0.9 : 0, 0.1); },
+    setVol(v) { prefs.vol = v; save(); if (ctx) master.gain.setTargetAtTime(v, ctx.currentTime, 0.05); },
+    setTrack(i) { prefs.track = i; save(); step = 0; if (ctx) nextTime = ctx.currentTime + 0.1; },
+    setLevel(l) { level = l; },
+    // ---- sound effects ----
+    sfx: {
+      _ok() { return ctx && prefs.sfx && ctx.state !== 'closed'; },
+      pop() { if (!this._ok()) return; const t = ctx.currentTime; tone('sine', 520, t, 0.14, 0.4, sfxBus, { slideTo: 1040 }); },
+      tick() { if (!this._ok()) return; tone('square', 1500, ctx.currentTime, 0.03, 0.12, sfxBus); },
+      beep(go) { if (!this._ok()) return; const t = ctx.currentTime; tone('sine', go ? 1046 : 659, t, go ? 0.45 : 0.18, 0.5, sfxBus); if (go) tone('sine', 1568, t, 0.45, 0.3, sfxBus); },
+      lock() { if (!this._ok()) return; tone('triangle', 420, ctx.currentTime, 0.12, 0.45, sfxBus, { slideTo: 300 }); },
+      correct() {
+        if (!this._ok()) return; const t = ctx.currentTime;
+        tone('sine', 988, t, 0.2, 0.5, sfxBus); tone('sine', 1319, t + 0.09, 0.5, 0.5, sfxBus);
+        tone('triangle', 1976, t + 0.09, 0.4, 0.2, sfxBus); noise(t + 0.09, 0.3, 0.12, 6000, sfxBus);
+      },
+      wrong() {
+        if (!this._ok()) return; const t = ctx.currentTime;
+        tone('sawtooth', 220, t, 0.45, 0.35, sfxBus, { slideTo: 90, lp: 900 });
+        tone('square', 110, t + 0.05, 0.4, 0.2, sfxBus, { slideTo: 60, lp: 500 });
+      },
+      tier() {
+        if (!this._ok()) return; const t = ctx.currentTime;
+        [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, t + i * 0.09, 0.3, 0.4, sfxBus));
+      },
+      whoosh() { if (!this._ok()) return; const t = ctx.currentTime; noise(t, 0.5, 0.25, 0, sfxBus, 900); },
+      win() {
+        if (!this._ok()) return; const t = ctx.currentTime;
+        [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => {
+          tone('square', f, t + i * 0.13, i === 6 ? 0.9 : 0.22, 0.22, sfxBus, { lp: 3000 });
+          tone('triangle', f / 2, t + i * 0.13, i === 6 ? 0.9 : 0.22, 0.3, sfxBus);
+        });
+      },
+    },
+  };
+  return api;
+})();
+/* ===================== CORE HELPERS ===================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** tiny hyperscript: h('div', {class:'x', onclick:fn, text:'hi', style:{}}, child, ...) — never uses innerHTML */
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k === 'style' && typeof v === 'object') { for (const sk in v) { if (sk.startsWith('--')) el.style.setProperty(sk, v[sk]); else el.style[sk] = v[sk]; } }
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (k === 'data') for (const d in v) el.dataset[d] = v[d];
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; el.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return el;
+}
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  sget(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } },
+  sset(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+
+let toastT;
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, 2800);
+}
+
+/* ---- credit tiers (FICO-style bands) ---- */
+const TIERS = [
+  { min: 300, name: 'Poor', color: '#ff4d5e' },
+  { min: 580, name: 'Fair', color: '#ff9f1c' },
+  { min: 670, name: 'Good', color: '#ffd23f' },
+  { min: 740, name: 'Very Good', color: '#9be564' },
+  { min: 800, name: 'Exceptional', color: '#2de38a' },
+];
+const tierOf = (v) => { let t = TIERS[0]; for (const x of TIERS) if (v >= x.min) t = x; return t; };
+const tierIdx = (v) => TIERS.indexOf(tierOf(v));
+
+/* ---- count-up numbers ---- */
+function countUp(el, from, to, ms = 900, fmt = (v) => String(Math.round(v))) {
+  cancelAnimationFrame(el._cu);
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = clampN((now - t0) / ms, 0, 1), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(from + (to - from) * e);
+    if (k < 1) el._cu = requestAnimationFrame(step);
+  };
+  el._cu = requestAnimationFrame(step);
+}
+
+/* ---- gauge: semicircle credit meter 300–850 ---- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function polar(cx, cy, r, deg) { const a = (deg - 180) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+function arcPath(r, d0, d1) {
+  const [x0, y0] = polar(100, 100, r, d0), [x1, y1] = polar(100, 100, r, d1);
+  return 'M' + x0.toFixed(2) + ' ' + y0.toFixed(2) + ' A' + r + ' ' + r + ' 0 0 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2);
+}
+const angleFor = (v) => -90 + (clampN(v, 300, 850) - 300) / 550 * 180;
+
+function makeGauge(small) {
+  const root = h('div', { class: 'gauge' + (small ? ' sm' : '') });
+  const s = svg('svg', { viewBox: '0 0 200 110', 'aria-hidden': 'true' });
+  const GAP = 1.6;
+  TIERS.forEach((t, i) => {
+    const lo = (t.min - 300) / 550 * 180, hi = ((TIERS[i + 1] ? TIERS[i + 1].min : 850) - 300) / 550 * 180;
+    s.append(svg('path', { d: arcPath(82, lo + GAP, hi - GAP), stroke: t.color, 'stroke-width': 15, fill: 'none', 'stroke-linecap': 'round', opacity: '.95' }));
+  });
+  const needle = svg('g', { class: 'needle' });
+  needle.append(svg('path', { d: 'M97 100 L100 34 L103 100 Z', fill: '#fff' }));
+  needle.append(svg('circle', { cx: 100, cy: 100, r: 8, fill: '#fff' }));
+  needle.append(svg('circle', { cx: 100, cy: 100, r: 3.5, fill: '#2a1068' }));
+  s.append(needle);
+  const num = h('b', { text: '600' }), lab = h('span', { text: 'Fair' });
+  root.append(s, h('div', { class: 'score' }, num, lab));
+  const g = {
+    el: root, value: 600,
+    set(v, animate = true, ms = 1200) {
+      const from = g.value; g.value = v;
+      needle.style.transition = animate ? '' : 'none';
+      needle.style.transform = 'rotate(' + angleFor(v) + 'deg)';
+      if (animate) countUp(num, from, v, ms); else num.textContent = Math.round(v);
+      const t = tierOf(v); lab.textContent = t.name; lab.style.background = t.color;
+    },
+  };
+  g.set(600, false);
+  return g;
+}
+
+/* ---- FX: coin rain & confetti on a canvas ---- */
+const FX = (() => {
+  const cv = $('#fx'), c = cv.getContext('2d'); let parts = [], raf = 0;
+  const fit = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; };
+  addEventListener('resize', fit); fit();
+  const COLORS = ['#ff4d6d', '#3a86ff', '#ffb703', '#06d6a0', '#fff', '#c77dff'];
+  function loop(now) {
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.scale(devicePixelRatio, devicePixelRatio);
+    parts = parts.filter((p) => p.life > 0 && p.y < innerHeight + 60);
+    for (const p of parts) {
+      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= 1; p.vx *= 0.995;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = clampN(p.life / 30, 0, 1);
+      if (p.coin) {
+        const sx = Math.abs(Math.cos(p.rot * 1.3)) * .85 + .15;
+        c.scale(sx, 1);
+        c.fillStyle = '#ffcf3e'; c.beginPath(); c.arc(0, 0, p.s, 0, 7); c.fill();
+        c.strokeStyle = '#c28f09'; c.lineWidth = 2; c.stroke();
+        c.fillStyle = '#c28f09'; c.font = 'bold ' + p.s + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('$', 0, 1);
+      } else { c.fillStyle = p.col; c.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .6); }
+      c.restore();
+    }
+    raf = parts.length ? requestAnimationFrame(loop) : 0;
+    if (!raf) c.clearRect(0, 0, cv.width, cv.height);
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  const reduce = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  return {
+    coins(x = innerWidth / 2, y = innerHeight * .35, n = 26) {
+      if (reduce()) return;
+      for (let i = 0; i < n; i++) parts.push({ x, y, vx: rnd(-6, 6), vy: rnd(-14, -5), g: .55, rot: rnd(0, 6), vr: rnd(-.25, .25), s: rnd(9, 15), coin: true, life: 120 });
+      kick();
+    },
+    confetti(n = 160) {
+      if (reduce()) return;
+      for (let i = 0; i < n; i++) parts.push({ x: rnd(0, innerWidth), y: rnd(-200, -10), vx: rnd(-2, 2), vy: rnd(1, 5), g: .06, rot: rnd(0, 6), vr: rnd(-.2, .2), s: rnd(8, 16), col: pick(COLORS), life: 400 });
+      kick();
+    },
+    burst(x, y, n = 60) {
+      if (reduce()) return;
+      for (let i = 0; i < n; i++) parts.push({ x, y, vx: rnd(-9, 9), vy: rnd(-12, 3), g: .35, rot: rnd(0, 6), vr: rnd(-.3, .3), s: rnd(7, 13), col: pick(COLORS), life: 110 });
+      kick();
+    },
+    clear() { parts = []; },
+  };
+})();
+
+/* ---- floating money background ---- */
+(function bg() {
+  const wrap = $('#bg'), icons = ['💳', '🪙', '💵', '📈', '🏦', '💰', '⭐', '🧾'];
+  for (let i = 0; i < 22; i++) {
+    const e = h('i', { text: pick(icons) });
+    e.style.left = rnd(0, 100) + '%'; e.style.fontSize = rnd(22, 58) + 'px';
+    e.style.animationDuration = rnd(16, 38) + 's'; e.style.animationDelay = -rnd(0, 38) + 's';
+    wrap.append(e);
+  }
+})();
+
+/* ---- network ---- */
+async function api(path, body) {
+  let r;
+  try {
+    r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } catch (e) { throw new Error('Cannot reach the game server. Check your connection.'); }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const err = new Error(j.error || 'Something went wrong.'); err.status = r.status; throw err; }
+  return j;
+}
+/* ===================== HOST: question builder ===================== */
+const OPT_COLORS = ['var(--a)', 'var(--b)', 'var(--c)', 'var(--d)'];
+const TIME_CHOICES = [5, 8, 10, 15, 20, 30];
+const MAX_CHOICES = [60, 120, 180, 300];
+const fmtT = (sec) => Math.floor(sec / 60) + ':' + String(Math.round(sec % 60)).padStart(2, '0');
+
+const SAMPLE_DECK = {
+  title: 'Credit Score Showdown',
+  defaultTime: 8,
+  maxSeconds: 120,
+  questions: [
+    { text: 'What does a credit score mainly measure?', options: ['How likely you are to repay borrowed money', 'How much money you earn', 'How much cash is in your bank account', 'How old you are'], correct: 0, explanation: 'A credit score estimates how reliably you repay debt. Your income is NOT part of it.' },
+    { text: 'Which factor has the BIGGEST impact on a FICO credit score?', options: ['Types of credit you have', 'Length of credit history', 'Payment history', 'Opening new accounts'], correct: 2, explanation: 'Payment history is about 35% of a FICO score. Amounts owed is ~30%, history length ~15%, new credit ~10%, credit mix ~10%.' },
+    { text: 'What is "credit utilization"?', options: ['The interest rate on your card', 'The % of your available credit that you are using', 'How many cards you own', 'The % of bills you pay on time'], correct: 1, explanation: 'Utilization = balance ÷ credit limit. Keeping it under about 30% (lower is better) helps your score.' },
+    { text: 'You have a $1,000 credit limit and a $600 balance. What is your utilization?', options: ['6%', '40%', '100%', '60%'], correct: 3, explanation: '600 ÷ 1,000 = 60%. To get under the 30% guideline you would want a balance of $300 or less.' },
+    { text: 'If you only pay the minimum on a credit card each month, what usually happens?', options: ['The balance disappears quickly', 'You pay a lot of interest and stay in debt much longer', 'Interest stops growing', 'Your score drops automatically'], correct: 1, explanation: 'Minimum payments mostly cover interest, so the balance shrinks very slowly. Paying the full statement balance avoids interest.' },
+    { text: 'On the FICO scale, which score range is generally called "Good"?', options: ['300–579', '580–669', '800–850', '670–739'], correct: 3, explanation: 'Poor 300–579 · Fair 580–669 · Good 670–739 · Very Good 740–799 · Exceptional 800–850.' },
+  ],
+};
+
+const Builder = (() => {
+  let deck = store.get('cc_deck2', null) || JSON.parse(JSON.stringify(SAMPLE_DECK));
+  const persist = () => store.set('cc_deck2', deck);
+
+  function blankQ() { return { text: '', options: ['', '', '', ''], correct: 0, explanation: '', time: 0 }; }
+
+  function render() {
+    $('#bTitle').value = deck.title || '';
+    const chips = $('#bTimes'); chips.textContent = '';
+    TIME_CHOICES.forEach((t) => chips.append(h('button', { class: 'chip' + (deck.defaultTime === t ? ' on' : ''), text: t + 's', onclick: () => { deck.defaultTime = t; persist(); render(); } })));
+    const mx = $('#bMax'); mx.textContent = '';
+    MAX_CHOICES.forEach((t) => mx.append(h('button', { class: 'chip' + (deck.maxSeconds === t ? ' on' : ''), text: fmtT(t), onclick: () => { deck.maxSeconds = t; persist(); render(); } })));
+    const est = deck.questions.reduce((a, q) => a + 3 + (q.time || deck.defaultTime) + 4 + 3, 0) - 3;
+    const e = $('#bEst'); e.className = 'est' + (est > deck.maxSeconds ? ' bad' : '');
+    e.textContent = est > deck.maxSeconds
+      ? '⏱ About ' + fmtT(Math.max(0, est)) + ' of play — the game will end at ' + fmtT(deck.maxSeconds) + ', so the last questions get cut. Shorten the timers or remove questions.'
+      : '⏱ Fits! About ' + fmtT(Math.max(0, est)) + ' of play (' + fmtT(deck.maxSeconds) + ' max). Players answering early makes it even faster.';
+    const list = $('#bList'); list.textContent = '';
+    deck.questions.forEach((q, i) => list.append(card(q, i)));
+    $('#bCount').textContent = deck.questions.length + ' question' + (deck.questions.length === 1 ? '' : 's');
+  }
+
+  function card(q, i) {
+    const opts = h('div', { class: 'opts' });
+    q.options.forEach((o, k) => {
+      opts.append(h('div', { class: 'opt', style: { '--oc': OPT_COLORS[k] } },
+        h('button', { class: 'ok' + (q.correct === k ? ' on' : ''), title: 'Mark as correct answer', 'aria-label': 'Mark answer ' + 'ABCD'[k] + ' correct', text: q.correct === k ? '✔' : '', onclick: () => { q.correct = k; persist(); render(); } }),
+        h('input', { type: 'text', value: o, maxlength: 120, placeholder: 'Answer ' + 'ABCD'[k] + (k > 1 ? ' (optional)' : ''), 'aria-label': 'Answer ' + 'ABCD'[k], oninput: (e) => { q.options[k] = e.target.value; persist(); } })
+      ));
+    });
+    const timeSel = h('select', { class: 'field', style: { width: 'auto', padding: '8px 34px 8px 12px' }, 'aria-label': 'Time limit', onchange: (e) => { q.time = parseInt(e.target.value, 10) || 0; persist(); } },
+      h('option', { value: '0', text: 'Default time' }, ),
+      TIME_CHOICES.map((t) => h('option', { value: String(t), text: t + ' seconds' })));
+    timeSel.value = String(q.time || 0);
+    const move = (d) => { const j = i + d; if (j < 0 || j >= deck.questions.length) return; [deck.questions[i], deck.questions[j]] = [deck.questions[j], deck.questions[i]]; persist(); render(); };
+    return h('div', { class: 'card qcard' },
+      h('div', { class: 'qhead' },
+        h('div', { class: 'qnum', text: String(i + 1) }), h('div', { class: 'sp' }), timeSel,
+        h('button', { class: 'icon-btn', title: 'Move up', 'aria-label': 'Move up', text: '↑', onclick: () => move(-1) }),
+        h('button', { class: 'icon-btn', title: 'Move down', 'aria-label': 'Move down', text: '↓', onclick: () => move(1) }),
+        h('button', { class: 'icon-btn', title: 'Duplicate', 'aria-label': 'Duplicate', text: '⧉', onclick: () => { deck.questions.splice(i + 1, 0, JSON.parse(JSON.stringify(q))); persist(); render(); } }),
+        h('button', { class: 'icon-btn', title: 'Delete', 'aria-label': 'Delete question', text: '✕', onclick: () => { deck.questions.splice(i, 1); persist(); render(); } })),
+      h('textarea', { class: 'field', rows: 2, maxlength: 300, placeholder: 'Type your question…', 'aria-label': 'Question', oninput: (e) => { q.text = e.target.value; persist(); } }, q.text),
+      opts,
+      h('input', { class: 'field', type: 'text', maxlength: 400, value: q.explanation || '', placeholder: '💡 Money tip shown after the answer (optional)', 'aria-label': 'Explanation', oninput: (e) => { q.explanation = e.target.value; persist(); } })
+    );
+  }
+
+  function validate() {
+    const title = $('#bTitle').value.trim();
+    if (!title) return 'Give your game a title.';
+    if (!deck.questions.length) return 'Add at least one question.';
+    for (let i = 0; i < deck.questions.length; i++) {
+      const q = deck.questions[i];
+      if (!q.text.trim()) return 'Question ' + (i + 1) + ' needs text.';
+      const filled = q.options.filter((o) => o.trim());
+      if (filled.length < 2) return 'Question ' + (i + 1) + ' needs at least 2 answers.';
+      if (!q.options[q.correct] || !q.options[q.correct].trim()) return 'Question ' + (i + 1) + ': pick a correct answer that is filled in.';
+    }
+    return null;
+  }
+
+  async function launch() {
+    const err = validate(); if (err) return toast(err, true);
+    const btn = $('#bLaunch'); btn.disabled = true;
+    try {
+      const r = await api('/api/create', { title: $('#bTitle').value.trim(), defaultTime: deck.defaultTime, maxSeconds: deck.maxSeconds, questions: deck.questions });
+      Session.save({ role: 'host', pin: r.pin, token: r.hostToken });
+      Net.connect();
+    } catch (e) { toast(e.message, true); }
+    btn.disabled = false;
+  }
+
+  function open() { render(); show('s-build'); }
+
+  function init() {
+    $('#bTitle').addEventListener('input', (e) => { deck.title = e.target.value; persist(); });
+    $('#bAdd').onclick = () => { deck.questions.push(blankQ()); persist(); render(); const l = $('#bList').lastElementChild; if (l) { l.scrollIntoView({ behavior: 'smooth', block: 'center' }); const t = $('textarea', l); if (t) t.focus({ preventScroll: true }); } };
+    $('#bSample').onclick = () => { deck = JSON.parse(JSON.stringify(SAMPLE_DECK)); persist(); render(); toast('Sample deck loaded — edit anything you like!'); };
+    $('#bClear').onclick = () => { deck = { title: '', defaultTime: deck.defaultTime || 8, maxSeconds: deck.maxSeconds || 120, questions: [blankQ()] }; persist(); render(); };
+    $('#bBack').onclick = () => show('s-home');
+    $('#bLaunch').onclick = launch;
+    $('#bIO').onclick = () => { $('#ioText').value = JSON.stringify(deck, null, 1); $('#ioModal').hidden = false; };
+    $('#ioClose').onclick = () => { $('#ioModal').hidden = true; };
+    $('#ioCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#ioText').value); toast('Copied!'); } catch (e) { $('#ioText').select(); toast('Press Ctrl/Cmd+C to copy'); } };
+    $('#ioImport').onclick = () => {
+      try {
+        const d = JSON.parse($('#ioText').value);
+        const qs = Array.isArray(d) ? d : d.questions;
+        if (!Array.isArray(qs) || !qs.length) throw new Error();
+        const norm = qs.slice(0, 50).map((q) => ({
+          text: String((q && q.text) || '').slice(0, 300),
+          options: [0, 1, 2, 3].map((k) => String((q && q.options && q.options[k]) || '').slice(0, 120)),
+          correct: clampN(parseInt(q && q.correct, 10) || 0, 0, 3),
+          explanation: String((q && q.explanation) || '').slice(0, 400),
+          time: parseInt(q && q.time, 10) || 0,
+        }));
+        deck = { title: String(d.title || deck.title || '').slice(0, 60), defaultTime: TIME_CHOICES.includes(d.defaultTime) ? d.defaultTime : deck.defaultTime, maxSeconds: MAX_CHOICES.includes(d.maxSeconds) ? d.maxSeconds : deck.maxSeconds, questions: norm };
+        persist(); render(); $('#ioModal').hidden = true; toast('Imported ' + norm.length + ' questions');
+      } catch (e) { toast('That does not look like a valid deck.', true); }
+    };
+    if (!TIME_CHOICES.includes(deck.defaultTime)) deck.defaultTime = 8;
+    if (!MAX_CHOICES.includes(deck.maxSeconds)) deck.maxSeconds = 120;
+  }
+  return { init, open, getDeck: () => deck };
+})();
+/* ===================== SESSION / NETWORK / ROUTER ===================== */
+function show(id) { $$('.screen').forEach((s) => s.classList.toggle('active', s.id === id)); window.scrollTo(0, 0); }
+
+const Session = {
+  cur: store.sget('cc_sess'),
+  save(v) { this.cur = v; store.sset('cc_sess', v); },
+  clear() { this.cur = null; store.sset('cc_sess', null); },
+};
+
+const TIPS = [
+  'Payment history is the biggest part of your credit score — pay on time, every time.',
+  'Try to keep your credit card balance under 30% of your limit.',
+  'Older accounts help your score. Think twice before closing your oldest card.',
+  'Checking your own credit score is a "soft" inquiry and never hurts it.',
+  'Set up autopay so you never miss a due date.',
+  'Carrying a balance does not help your score — it only costs you interest.',
+  'Applying for lots of cards quickly can cause several hard inquiries.',
+  'Higher score → lower interest rates on car loans, mortgages and cards.',
+];
+
+const Net = {
+  es: null,
+  connect() {
+    const s = Session.cur; if (!s) return;
+    this.close();
+    const qs = new URLSearchParams({ pin: s.pin, role: s.role, token: s.token, id: s.pid || '' });
+    const es = this.es = new EventSource('/api/events?' + qs.toString());
+    es.onopen = () => $('#netbar').classList.remove('show');
+    es.onerror = () => $('#netbar').classList.add('show');
+    es.addEventListener('state', (e) => { $('#netbar').classList.remove('show'); Game.render(JSON.parse(e.data)); });
+    es.addEventListener('gone', (e) => {
+      let r = 'closed'; try { r = JSON.parse(e.data).reason; } catch (x) {}
+      this.close(); Session.clear(); Game.reset(); show('s-home');
+      toast(r === 'kicked' ? 'The host removed you from the game.' : r === 'closed' ? 'The host closed the game.' : 'That game has ended.', r === 'kicked');
+    });
+  },
+  close() { if (this.es) { this.es.close(); this.es = null; } $('#netbar').classList.remove('show'); },
+};
+
+function hostAct(action, extra) {
+  const s = Session.cur; if (!s || s.role !== 'host') return Promise.resolve();
+  return api('/api/host', Object.assign({ pin: s.pin, token: s.token, action }, extra || {})).catch((e) => toast(e.message, true));
+}
+
+function leaveToHome(closeGame) {
+  const s = Session.cur;
+  if (closeGame && s && s.role === 'host') api('/api/close', { pin: s.pin, token: s.token }).catch(() => {});
+  Net.close(); Session.clear(); Game.reset(); FX.clear(); show('s-home');
+}
+
+const LEVELS = { lobby: 0, countdown: 1, question: 2, reveal: 1, board: 1, final: 1 };
+
+const Game = {
+  cur: null, st: null, endsAt: 0, gameEndsAt: 0,
+  reset() { if (this.cur && this.cur.destroy) this.cur.destroy(); this.cur = null; this.st = null; $('#game').textContent = ''; },
+  render(st) {
+    this.st = st; this.endsAt = Date.now() + (st.remainingMs || 0);
+    this.gameEndsAt = st.gameLeftMs != null ? Date.now() + st.gameLeftMs : 0;
+    const key = st.role + ':' + st.phase + ':' + (st.phase === 'lobby' || st.phase === 'final' ? '' : st.qIndex);
+    show('s-game');
+    if (!this.cur || this.cur.key !== key) {
+      if (this.cur && this.cur.destroy) this.cur.destroy();
+      FX.clear();
+      const root = $('#game'); root.textContent = '';
+      const build = (st.role === 'host' ? HostScreens : PlayerScreens)[st.phase];
+      const scr = build(st); scr.key = key; this.cur = scr; root.append(scr.el);
+      AudioEng.setLevel(LEVELS[st.phase] != null ? LEVELS[st.phase] : 1);
+      if (scr.mounted) scr.mounted();
+    }
+    if (this.cur.update) this.cur.update(st);
+  },
+};
+let clockT = 0;
+(function loop(now) {
+  if (Game.cur && Game.cur.tick) Game.cur.tick(Math.max(0, Game.endsAt - Date.now()));
+  if (now - clockT > 250) {
+    clockT = now;
+    const left = Game.gameEndsAt ? Math.max(0, Math.ceil((Game.gameEndsAt - Date.now()) / 1000)) : null;
+    $$('.gameclock').forEach((c) => { c.hidden = left == null; if (left != null) { c.textContent = '⏱ ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); c.classList.toggle('low', left <= 15); } });
+  }
+  requestAnimationFrame(loop);
+})(0);
+
+/* ===================== SHARED SCREEN PIECES ===================== */
+const ICONS = ['💳', '🏦', '💰', '📈'];
+
+function topbar(st, extra) {
+  const left = h('div', { class: 'row', style: { flexWrap: 'wrap' } },
+    h('span', { class: 'badge gold', text: st.title }),
+    h('span', { class: 'badge', text: 'PIN ' + st.pin }),
+    st.qIndex >= 0 && st.phase !== 'final' ? h('span', { class: 'badge', text: 'Question ' + (st.qIndex + 1) + ' / ' + st.total }) : null,
+    st.phase !== 'lobby' && st.phase !== 'final' ? h('span', { class: 'badge clock gameclock', text: '⏱ 2:00' }) : null);
+  return h('div', { class: 'topbar' }, left, extra || h('span'));
+}
+
+function endGameBtn() {
+  const b = h('button', { class: 'btn ghost small', text: 'End game' });
+  let armed = 0;
+  b.onclick = () => {
+    if (!armed) { armed = setTimeout(() => { armed = 0; b.textContent = 'End game'; }, 3000); b.textContent = 'Really end?'; return; }
+    clearTimeout(armed); armed = 0; b.textContent = 'End game'; hostAct('end');
+  };
+  return b;
+}
+
+function answerCard(text, i, extra) {
+  return h('div', Object.assign({ class: 'ans c' + i, style: { animationDelay: (i * 0.08) + 's' } }, extra || {}),
+    h('span', { class: 'ic', text: ICONS[i] }), h('span', { class: 'lt', text: 'ABCD'[i] }), h('span', { class: 'tx', text: text }));
+}
+
+function playerChip(p, cls) {
+  return h('div', { class: 'bubble' + (cls ? ' ' + cls : '') }, h('span', { class: 'em', text: p.emoji }), h('span', { text: p.name }));
+}
+
+function miniBoard(top, meId) {
+  const wrap = h('div', { class: 'rest' });
+  top.forEach((p, i) => {
+    const t = tierOf(p.credit);
+    wrap.append(h('div', { class: 'rr' + (p.id === meId ? ' me' : ''), style: { animationDelay: (i * 0.07) + 's' } },
+      h('b', { text: '#' + p.rank, style: { color: 'var(--gold)', width: '34px' } }),
+      h('span', { text: p.emoji, style: { fontSize: '1.5rem' } }), h('span', { text: p.name }),
+      h('span', { class: 'sc', text: String(p.credit), style: { color: t.color } })));
+  });
+  return wrap;
+}
+
+function waitingLine(text) {
+  return h('div', { class: 'muted waiting-dots', style: { fontWeight: '800' } }, text + ' ', h('span', { text: '•' }), h('span', { text: '•' }), h('span', { text: '•' }));
+}
+
+function countdownScreen(st, isHost) {
+  const num = h('div', { class: 'n', text: '3' });
+  let last = 99;
+  const el = h('div', { class: 'gscreen' },
+    isHost ? topbar(st) : null,
+    h('div', { class: 'cd' },
+      h('div', { class: 'qn', text: 'Question ' + (st.qIndex + 1) + ' of ' + st.total }),
+      num,
+      h('div', { class: 't', text: isHost ? 'Get ready…' : pick(TIPS), style: isHost ? {} : { maxWidth: '420px', fontSize: '1.05rem' } })));
+  return {
+    el,
+    tick(ms) {
+      const n = ms > 500 ? Math.min(3, Math.ceil((ms - 500) / 1000)) : 0;
+      if (n === last) return; last = n;
+      num.textContent = n ? String(n) : 'GO!';
+      num.style.animation = 'none'; void num.offsetWidth; num.style.animation = '';
+      AudioEng.sfx.beep(n === 0);
+    },
+  };
+}
+
+/* ===================== HOST SCREENS ===================== */
+let qrLib = null;
+function loadQR() {
+  return new Promise((res) => {
+    if (window.qrcode) return res(window.qrcode);
+    if (qrLib) return qrLib.then(res);
+    qrLib = new Promise((r2) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+      s.onload = () => r2(window.qrcode || null); s.onerror = () => r2(null);
+      document.head.append(s); setTimeout(() => r2(null), 4000);
+    });
+    qrLib.then(res);
+  });
+}
+function drawQR(box, text) {
+  loadQR().then((qrcode) => {
+    if (!qrcode) return;
+    try {
+      const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+      const n = qr.getModuleCount(), s = svg('svg', { viewBox: '0 0 ' + n + ' ' + n, width: 150, height: 150, shapeRendering: 'crispEdges' });
+      s.append(svg('rect', { width: n, height: n, fill: '#fff' }));
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) s.append(svg('rect', { x: c, y: r, width: 1, height: 1, fill: '#150a3a' }));
+      box.textContent = ''; box.append(s); box.hidden = false;
+    } catch (e) {}
+  });
+}
+async function joinInfo(pin) {
+  let base = location.origin;
+  if (!/^https?:/.test(base)) base = '';
+  if (/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
+    try { const j = await api('/api/info'); if (j.lan && j.lan[0]) base = j.lan[0]; } catch (e) {}
+  }
+  return { url: base + '/?pin=' + pin, label: base.replace(/^https?:\/\//, '') };
+}
+
+const HostScreens = {
+  lobby(st) {
+    const known = new Map();
+    const bubbles = h('div', { class: 'bubbles' });
+    const count = h('h2', { text: '0 players' });
+    const startBtn = h('button', { class: 'btn big primary-action', text: 'Start game ▶', disabled: true, onclick: () => hostAct('start') });
+    const urlBox = h('div', { class: 'url', text: location.host || 'this page' });
+    const qrBox = h('div', { id: 'qr', hidden: true });
+    const wait = h('div', { style: { textAlign: 'center', marginTop: '30px' } }, waitingLine('Waiting for players'));
+    joinInfo(st.pin).then((j) => { urlBox.textContent = j.label; if (j.url.startsWith('http')) drawQR(qrBox, j.url); });
+    const el = h('div', { class: 'gscreen' },
+      topbar(st, h('button', { class: 'btn ghost small', text: 'Cancel game', onclick: () => leaveToHome(true) })),
+      h('div', { class: 'lobby-host' },
+        h('div', { class: 'card pinbox' },
+          h('div', { class: 'muted', text: 'Join at' }), urlBox,
+          h('div', { class: 'muted', text: 'with Game PIN' }),
+          h('div', { class: 'pin' }, st.pin.split('').map((d, i) => h('b', { text: d, style: { animationDelay: (i * 0.09) + 's' } }))),
+          qrBox,
+          startBtn,
+          h('div', { class: 'muted', style: { fontSize: '.85rem' }, text: 'Max game length ' + Math.round(st.maxMs / 60000 * 10) / 10 + ' min — it auto-advances. Space = start / skip.' })),
+        h('div', { class: 'card' }, count, h('div', { style: { height: '12px' } }), bubbles, wait)));
+    return {
+      el,
+      update(s) {
+        const ids = new Set(s.players.map((p) => p.id));
+        for (const [id, node] of known) if (!ids.has(id)) { node.remove(); known.delete(id); }
+        s.players.forEach((p) => {
+          let node = known.get(p.id);
+          if (!node) {
+            node = playerChip(p);
+            const x = h('button', { class: 'x', text: '✕', title: 'Remove player', 'aria-label': 'Remove ' + p.name, onclick: () => hostAct('kick', { id: p.id }) });
+            node.append(x); bubbles.append(node); known.set(p.id, node);
+            if (known.size > 1 || s.players.length) AudioEng.sfx.pop();
+          }
+          node.classList.toggle('off', !p.connected);
+        });
+        count.textContent = s.players.length + (s.players.length === 1 ? ' player' : ' players');
+        startBtn.disabled = s.players.length < 1;
+        wait.hidden = s.players.length > 0;
+      },
+    };
+  },
+
+  countdown(st) { return countdownScreen(st, true); },
+
+  question(st) {
+    const q = st.q, C = 2 * Math.PI * 40;
+    const fg = svg('circle', { class: 'fg', cx: 50, cy: 50, r: 40, 'stroke-dasharray': C.toFixed(2), 'stroke-dashoffset': 0 });
+    const num = h('b', { text: String(q.time) });
+    const timer = h('div', { class: 'timer' }, (() => { const s = svg('svg', { viewBox: '0 0 100 100' }); s.append(svg('circle', { class: 'bgc', cx: 50, cy: 50, r: 40 }), fg); return s; })(), num);
+    const pill = h('span', { class: 'badge', text: '0 answered' });
+    const arow = h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '6px', justifyContent: 'center', minHeight: '40px' } });
+    const seen = new Set(); let lastSec = 99;
+    const el = h('div', { class: 'gscreen' },
+      topbar(st, h('div', { class: 'row' }, h('button', { class: 'btn ghost small primary-action', text: 'Skip ⏭', onclick: () => hostAct('next') }), endGameBtn())),
+      h('div', { class: 'row', style: { gap: '22px', width: '100%', maxWidth: '1100px', justifyContent: 'space-between' } }, pill, timer),
+      h('div', { class: 'qtext', text: q.text }),
+      arow,
+      h('div', { class: 'answers' }, q.options.map((o, i) => answerCard(o, i))));
+    return {
+      el,
+      update(s) {
+        pill.textContent = '👥 ' + s.answeredCount + ' / ' + s.connectedCount + ' answered';
+        s.players.forEach((p) => { if (p.answered && !seen.has(p.id)) { seen.add(p.id); arow.append(h('span', { text: p.emoji, title: p.name, style: { fontSize: '1.6rem', animation: 'pop .4s both' } })); AudioEng.sfx.lock(); } });
+      },
+      tick(ms) {
+        const sec = Math.ceil(ms / 1000);
+        fg.style.strokeDashoffset = (C * (1 - clampN(ms / (q.time * 1000), 0, 1))).toFixed(2);
+        timer.classList.toggle('low', sec <= 5);
+        if (String(sec) !== num.textContent) num.textContent = String(sec);
+        if (sec !== lastSec) { lastSec = sec; if (sec <= 5 && sec > 0) AudioEng.sfx.tick(); }
+      },
+    };
+  },
+
+  reveal(st) {
+    const q = st.q, total = Math.max(1, st.dist.reduce((a, b) => a + b, 0));
+    const cards = q.options.map((o, i) => {
+      const bar = h('div', { class: 'bar' });
+      const c = answerCard(o, i, { class: 'ans c' + i + (i === st.correct ? ' right' : ' dim') });
+      c.append(h('span', { class: 'cnt', text: String(st.dist[i]) }), bar);
+      setTimeout(() => { bar.style.width = (st.dist[i] / total * 100) + '%'; }, 300);
+      return c;
+    });
+    const last = st.qIndex >= st.total - 1;
+    const el = h('div', { class: 'gscreen' },
+      topbar(st, h('div', { class: 'row' }, endGameBtn())),
+      h('div', { class: 'qtext', text: q.text }),
+      h('div', { class: 'statline' },
+        h('span', { class: 'badge', text: '✅ ' + st.stats.right + ' right' }),
+        h('span', { class: 'badge', text: '❌ ' + st.stats.wrong + ' wrong' }),
+        h('span', { class: 'badge', text: '⏰ ' + st.stats.missed + ' missed' })),
+      h('div', { class: 'answers' }, cards),
+      st.explanation ? h('div', { class: 'expl' }, h('span', { class: 'ic', text: '💡' }), h('div', { text: st.explanation })) : null,
+      h('div', { class: 'hostbar' }, h('button', { class: 'btn big primary-action', text: last ? 'Final results 🏆' : 'Leaderboard 📊', onclick: () => hostAct('next') })));
+    return { el, mounted() { AudioEng.sfx.whoosh(); } };
+  },
+
+  board(st) {
+    const LIMIT = Math.min(8, st.players.length), STEP = 76;
+    const wrap = h('div', { class: 'board', style: { height: (LIMIT * STEP - 10) + 'px' } });
+    const rows = new Map();
+    const posFor = (rank0) => (rank0 < LIMIT ? rank0 : LIMIT) * STEP;
+    st.players.forEach((p) => {
+      const t0 = tierOf(p.prevCredit);
+      const d = p.last && p.last.q === st.qIndex ? p.last.delta : 0;
+      const rk = h('div', { class: 'rk', text: String(p.prevRank) });
+      const bar = h('i', { style: { background: t0.color } });
+      const sc = h('div', { class: 'sc', text: String(p.prevCredit), style: { color: t0.color } });
+      const row = h('div', { class: 'brow' + (p.prevRank === 1 ? ' r1' : ''), style: { top: posFor(p.prevRank - 1) + 'px' } },
+        rk, h('div', { class: 'av', text: p.emoji }), h('div', { class: 'nm', text: p.name }),
+        h('div', { class: 'meter' }, bar), sc,
+        h('div', { class: 'dl ' + (d > 0 ? 'up' : d < 0 ? 'dn' : 'zz'), text: d > 0 ? '▲ +' + d : d < 0 ? '▼ ' + d : '—' }));
+      bar.style.width = ((p.prevCredit - 300) / 550 * 100) + '%';
+      wrap.append(row); rows.set(p.id, { row, rk, bar, sc, p });
+    });
+    const timers = [];
+    timers.push(setTimeout(() => {
+      AudioEng.sfx.whoosh();
+      rows.forEach(({ row, rk, bar, sc, p }) => {
+        const t1 = tierOf(p.credit);
+        row.style.top = posFor(p.rank - 1) + 'px';
+        row.classList.toggle('r1', p.rank === 1);
+        rk.textContent = String(p.rank);
+        bar.style.width = ((p.credit - 300) / 550 * 100) + '%'; bar.style.background = t1.color;
+        sc.style.color = t1.color; countUp(sc, p.prevCredit, p.credit, 1100);
+      });
+    }, 900));
+    const last = st.qIndex >= st.total - 1;
+    const el = h('div', { class: 'gscreen' },
+      topbar(st, h('div', { class: 'row' }, endGameBtn())),
+      h('h2', { text: '📊 Credit leaderboard', style: { fontSize: 'clamp(1.8rem,4vw,2.6rem)' } }),
+      wrap,
+      st.players.length > LIMIT ? h('div', { class: 'muted', text: '+ ' + (st.players.length - LIMIT) + ' more players' }) : null,
+      h('div', { class: 'hostbar' }, h('button', { class: 'btn big primary-action', text: last ? 'Final results 🏆' : 'Next question ▶', onclick: () => hostAct('next') })));
+    return { el, destroy() { timers.forEach(clearTimeout); } };
+  },
+
+  final(st) {
+    const top = st.players.slice(0, 3), rest = st.players.slice(3, 15);
+    const order = top.length === 1 ? [top[0]] : top.length === 2 ? [top[1], top[0]] : [top[1], top[0], top[2]];
+    const timers = [];
+    const delays = { 3: [0.2, 0.9], 2: [1.2, 1.9], 1: [2.3, 3.0] };
+    const pod = h('div', { class: 'podium' }, order.map((p) => {
+      const [cd, wd] = delays[p.rank]; const t = tierOf(p.credit);
+      return h('div', { class: 'pod p' + p.rank },
+        h('div', { class: 'who', style: { '--wd': wd + 's' } },
+          p.rank === 1 ? h('div', { text: '👑', style: { fontSize: '2.4rem', animation: 'bounce 1.4s infinite' } }) : null,
+          h('div', { class: 'av', text: p.emoji }), h('div', { class: 'nm', text: p.name }),
+          h('div', { class: 'sc', text: String(p.credit) }), h('div', { class: 'tr', text: t.name, style: { background: t.color } })),
+        h('div', { class: 'col', style: { '--cd': cd + 's' }, text: String(p.rank) }));
+    }));
+    timers.push(setTimeout(() => { FX.confetti(220); AudioEng.sfx.win(); }, 3000));
+    const el = h('div', { class: 'gscreen' },
+      topbar(st, h('button', { class: 'btn ghost small', text: 'Close game', onclick: () => leaveToHome(true) })),
+      h('h2', { text: '🏆 Final credit scores', style: { fontSize: 'clamp(1.8rem,4vw,2.6rem)' } }),
+      pod,
+      rest.length ? h('div', { class: 'rest' }, rest.map((p, i) => h('div', { class: 'rr', style: { animationDelay: (3.4 + i * 0.08) + 's', opacity: 0, animationFillMode: 'forwards' } },
+        h('b', { text: '#' + p.rank, style: { color: 'var(--gold)', width: '34px' } }), h('span', { text: p.emoji, style: { fontSize: '1.5rem' } }), h('span', { text: p.name }), h('span', { class: 'sc', text: String(p.credit), style: { color: tierOf(p.credit).color } })))) : null,
+      h('div', { class: 'hostbar' },
+        h('button', { class: 'btn big primary-action', text: '🔁 Play again (same players)', onclick: () => hostAct('rematch') }),
+        h('button', { class: 'btn ghost', text: 'New game', onclick: () => { leaveToHome(true); Builder.open(); } })));
+    return { el, destroy() { timers.forEach(clearTimeout); } };
+  },
+};
+
+/* ===================== PLAYER SCREENS ===================== */
+const WIN_HEAD = ['On-time payment! 💸', 'Credit boost! 🚀', 'Smart move! 🧠', 'Ka-ching! 🤑', 'Score climbing! 📈'];
+const LOSE_HEAD = ['Late payment! 😬', 'Ouch — score dip! 📉', 'Declined! ❌', 'Overdraft alert! 🚨'];
+
+function tierMessage(v) {
+  if (v >= 800) return 'Credit legend! Lenders are lining up with their best rates.';
+  if (v >= 740) return 'Excellent! You would qualify for great rates.';
+  if (v >= 670) return 'Solid! You are in good standing.';
+  if (v >= 580) return 'Not bad — there is room to grow. Play again!';
+  return 'Time to rebuild your credit — study up and try again!';
+}
+
+const PlayerScreens = {
+  lobby(st) {
+    const gauge = makeGauge();
+    const count = h('div', { class: 'muted' });
+    const el = h('div', { class: 'gscreen', style: { justifyContent: 'center' } },
+      h('div', { class: 'me-card' },
+        h('div', { class: 'badge gold', text: st.title }),
+        h('div', { class: 'me-av', text: st.me.emoji }),
+        h('div', { class: 'me-name', text: st.me.name }),
+        h('div', { class: 'muted', text: "You're in! Everyone starts at 600. Game lasts " + Math.round((st.maxMs || 120000) / 60000 * 10) / 10 + ' min max.' }),
+        gauge.el,
+        count,
+        h('div', { class: 'tip', text: '💡 ' + pick(TIPS) }),
+        waitingLine('Waiting for the host to start'),
+        h('button', { class: 'btn ghost small', text: 'Leave game', onclick: () => leaveToHome(false) })));
+    return {
+      el,
+      mounted() { AudioEng.sfx.pop(); },
+      update(s) { gauge.set(s.me.credit, false); count.textContent = '👥 ' + s.playerCount + (s.playerCount === 1 ? ' player' : ' players') + ' in the lobby'; },
+    };
+  },
+
+  countdown(st) { return countdownScreen(st, false); },
+
+  question(st) {
+    const q = st.q;
+    let locked = false, qIndex = st.qIndex;
+    const bar = h('i'); const tbar = h('div', { class: 'tbar' }, bar);
+    const chip = h('span', { class: 'badge', text: '💳 ' + st.me.credit });
+    const answers = h('div', { class: 'answers player' });
+    const cards = q.options.map((o, i) => {
+      const c = answerCard(o, i); c.setAttribute('role', 'button'); c.tabIndex = 0;
+      c.onclick = () => submit(i);
+      c.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); submit(i); } };
+      answers.append(c); return c;
+    });
+    function lock(i) { locked = true; answers.classList.add('locked'); cards[i].classList.add('mine'); }
+    async function submit(i) {
+      if (locked) return;
+      lock(i); AudioEng.sfx.lock();
+      const s = Session.cur;
+      try { await api('/api/answer', { pin: s.pin, id: s.pid, token: s.token, q: qIndex, choice: i }); }
+      catch (e) {
+        if (e.status === 409) { toast("Too late — time's up!", true); return; }
+        locked = false; answers.classList.remove('locked'); cards[i].classList.remove('mine'); toast(e.message, true);
+      }
+    }
+    const keyHandler = (e) => {
+      if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      const k = '1234'.indexOf(e.key); const l = 'abcd'.indexOf(e.key.toLowerCase());
+      const i = k >= 0 ? k : l; if (i >= 0 && i < q.options.length) submit(i);
+    };
+    document.addEventListener('keydown', keyHandler);
+    const el = h('div', { class: 'gscreen' },
+      h('div', { class: 'pq' },
+        h('div', { class: 'row', style: { justifyContent: 'space-between', width: '100%' } }, h('span', { class: 'badge', text: 'Q ' + (st.qIndex + 1) + ' / ' + st.total }), h('span', { class: 'badge clock gameclock', text: '⏱ 2:00' }), chip),
+        tbar,
+        h('div', { class: 'qtext', text: q.text }),
+        answers,
+        h('div', { class: 'kbhint', text: 'Click an answer — or press 1 · 2 · 3 · 4 (or A · B · C · D)' }),
+        h('div', { class: 'locked-msg' }, h('div', { class: 'coinspin', text: '🪙' }), h('div', { text: 'Locked in! Waiting for others…', style: { fontWeight: '800' } }))));
+    if (st.me.answered && st.me.choice != null) lock(st.me.choice);
+    return {
+      el,
+      destroy() { document.removeEventListener('keydown', keyHandler); },
+      update(s) { chip.textContent = '💳 ' + s.me.credit; if (s.me.answered && !locked && s.me.choice != null) lock(s.me.choice); },
+      tick(ms) { bar.style.transform = 'scaleX(' + clampN(ms / (q.time * 1000), 0, 1).toFixed(3) + ')'; tbar.classList.toggle('low', ms < 5000); },
+    };
+  },
+
+  reveal(st) {
+    const L = st.me.last, q = st.q;
+    if (!L || L.q !== st.qIndex) {
+      const gauge = makeGauge(); gauge.set(st.me.credit, false);
+      return { el: h('div', { class: 'gscreen', style: { justifyContent: 'center' } }, h('div', { class: 'pres' }, h('div', { class: 'head', text: 'Round over!' }), gauge.el, waitingLine('Next up'))) };
+    }
+    const kind = L.kind, good = kind === 'right';
+    const gauge = makeGauge(); gauge.set(L.prevCredit, false);
+    const dEl = h('div', { class: 'delta', text: '0' });
+    const ti0 = tierIdx(L.prevCredit), ti1 = tierIdx(L.credit);
+    const chips = [];
+    if (good) {
+      chips.push(h('span', { class: 'badge', text: 'Correct +' + L.base }));
+      if (L.speedBonus) chips.push(h('span', { class: 'badge', text: '⚡ Speed +' + L.speedBonus }));
+      if (L.streakBonus) chips.push(h('span', { class: 'badge', text: '🔥 Streak +' + L.streakBonus }));
+    } else chips.push(h('span', { class: 'badge', text: kind === 'missed' ? '⏰ Ran out of time' : '❌ Wrong answer' }));
+    const arrow = st.me.prevRank > st.me.rank ? ' ▲' + (st.me.prevRank - st.me.rank) : st.me.prevRank < st.me.rank ? ' ▼' + (st.me.rank - st.me.prevRank) : '';
+    const ansText = q.options[st.correct];
+    const el = h('div', { class: 'gscreen pbg-' + (good ? 'right' : kind), style: { borderRadius: '24px' } },
+      h('div', { class: 'pres ' + kind },
+        h('div', { class: 'head', text: good ? pick(WIN_HEAD) : kind === 'missed' ? 'Missed payment! ⏰' : pick(LOSE_HEAD) }),
+        dEl,
+        h('div', { class: 'breakdown' }, chips),
+        gauge.el,
+        ti1 > ti0 ? h('div', { class: 'tierup', text: '⬆ Upgraded to ' + TIERS[ti1].name.toUpperCase() + '!' }) : null,
+        ti1 < ti0 ? h('div', { class: 'tierdown', text: '⬇ Dropped to ' + TIERS[ti1].name }) : null,
+        good && L.streak >= 2 ? h('div', { class: 'streak' }, h('span', { class: 'f', text: '🔥' }), ' ' + L.streak + ' on-time payments in a row!') : null,
+        h('div', { class: 'rankline' }, 'Rank ', h('b', { text: '#' + st.me.rank }), ' of ' + st.playerCount + arrow),
+        h('div', { class: 'expl', style: { flexDirection: 'column', gap: '6px', textAlign: 'left', fontSize: '1rem' } },
+          h('div', {}, good ? '✔ ' : 'Correct answer: ', h('b', { text: ansText })),
+          st.explanation ? h('div', { class: 'muted', text: '💡 ' + st.explanation }) : null),
+        waitingLine('Waiting for host')));
+    const T = [];
+    return {
+      el,
+      mounted() {
+        countUp(dEl, 0, Math.abs(L.delta), 700, (v) => (L.delta >= 0 ? '+' : '−') + Math.round(v));
+        T.push(setTimeout(() => gauge.set(L.credit, true, 1300), 650));
+        if (good) { AudioEng.sfx.correct(); T.push(setTimeout(() => FX.coins(innerWidth / 2, innerHeight * 0.3, 30), 250)); }
+        else { AudioEng.sfx.wrong(); }
+        if (ti1 > ti0) T.push(setTimeout(() => { AudioEng.sfx.tier(); FX.burst(innerWidth / 2, innerHeight * 0.45, 70); }, 1400));
+      },
+      destroy() { T.forEach(clearTimeout); },
+    };
+  },
+
+  board(st) {
+    const me = st.me, gauge = makeGauge(true); gauge.set(me.credit, false);
+    const medal = me.rank === 1 ? '🥇' : me.rank === 2 ? '🥈' : me.rank === 3 ? '🥉' : '';
+    let msg;
+    if (me.rank === 1) msg = "👑 You're in the lead!" + (st.below ? ' ' + st.below.gap + ' pts ahead of ' + st.below.name : '');
+    else msg = '▲ ' + st.above.gap + ' pts behind ' + st.above.name + ' (#' + (me.rank - 1) + ')';
+    const el = h('div', { class: 'gscreen' },
+      h('div', { class: 'pres' },
+        h('div', { class: 'muted', text: 'Leaderboard' }),
+        h('div', { class: 'bigrank', text: medal + ' #' + me.rank }),
+        h('div', { class: 'rankline', text: msg }),
+        gauge.el,
+        miniBoard(st.top, me.id),
+        waitingLine('Next question coming up')));
+    return { el, mounted() { AudioEng.sfx.whoosh(); } };
+  },
+
+  final(st) {
+    const me = st.me, gauge = makeGauge(); gauge.set(300, false);
+    const t = tierOf(me.credit), acc = Math.round(me.correct / Math.max(1, st.total) * 100);
+    const medal = me.rank === 1 ? '🥇' : me.rank === 2 ? '🥈' : me.rank === 3 ? '🥉' : '🏁';
+    const T = [];
+    const el = h('div', { class: 'gscreen' },
+      h('div', { class: 'report' },
+        h('div', { class: 'muted', text: 'Game over — final results' }),
+        h('div', { class: 'bigrank', text: medal + ' #' + me.rank }),
+        h('div', { text: 'of ' + st.playerCount + ' players', class: 'muted' }),
+        gauge.el,
+        h('div', { class: 'tip center', text: tierMessage(me.credit) }),
+        h('div', { class: 'stats3' },
+          h('div', {}, h('b', { text: me.correct + '/' + st.total }), h('span', { text: 'Correct' })),
+          h('div', {}, h('b', { text: acc + '%' }), h('span', { text: 'Accuracy' })),
+          h('div', {}, h('b', { text: '🔥' + me.bestStreak }), h('span', { text: 'Best streak' }))),
+        miniBoard(st.top, me.id),
+        waitingLine('Host can start a rematch'),
+        h('button', { class: 'btn ghost', text: 'Back to home', onclick: () => leaveToHome(false) })));
+    return {
+      el,
+      mounted() {
+        T.push(setTimeout(() => gauge.set(me.credit, true, 1800), 500));
+        if (me.rank <= 3) { T.push(setTimeout(() => { FX.confetti(me.rank === 1 ? 240 : 140); AudioEng.sfx.win(); }, 900)); }
+        else T.push(setTimeout(() => AudioEng.sfx.tier(), 900));
+      },
+      destroy() { T.forEach(clearTimeout); },
+    };
+  },
+};
+/* ===================== HOME / JOIN / AUDIO DOCK / BOOT ===================== */
+const AVATARS = ['🦄', '🐯', '🦊', '🐼', '🐸', '🐙', '🦁', '🐧', '🚀', '👑', '🤖', '🐲'];
+const NAME_A = ['Savvy', 'Lucky', 'Frugal', 'Golden', 'Mint', 'Rich', 'Cash', 'Prime', 'Turbo', 'Epic', 'Bold', 'Swift'];
+const NAME_B = ['Fox', 'Panda', 'Whale', 'Tiger', 'Owl', 'Ninja', 'Bull', 'Wizard', 'Boss', 'Shark', 'Eagle', 'Saver'];
+const randomName = () => (pick(NAME_A) + ' ' + pick(NAME_B)).slice(0, 14);
+
+const Join = {
+  pin: '', emoji: pick(AVATARS),
+  async start(pin) {
+    pin = String(pin || '').replace(/\D/g, '');
+    if (pin.length !== 6) return toast('Enter the 6-digit PIN from the host screen.', true);
+    const b = $('#btnJoin'); b.disabled = true;
+    try {
+      const r = await api('/api/check?pin=' + pin);
+      this.pin = pin; $('#joinTitle').textContent = r.title;
+      const prev = store.get('cc_name', '');
+      $('#nameIn').value = prev || randomName();
+      show('s-name'); $('#nameIn').focus(); $('#nameIn').select();
+    } catch (e) { toast(e.message, true); }
+    b.disabled = false;
+  },
+  async go() {
+    const name = $('#nameIn').value.trim();
+    if (!name) return toast('Pick a nickname first!', true);
+    const b = $('#btnGo'); b.disabled = true;
+    try {
+      const r = await api('/api/join', { pin: this.pin, name, emoji: this.emoji });
+      store.set('cc_name', name);
+      Session.save({ role: 'player', pin: this.pin, pid: r.id, token: r.token });
+      Net.connect();
+    } catch (e) { toast(e.message, true); }
+    b.disabled = false;
+  },
+};
+
+function initAudioDock() {
+  const P = AudioEng.prefs;
+  const music = $('#btnMusic'), panel = $('#audioPanel'), sw = $('#swSfx'), vol = $('#vol'), tracks = $('#tracks');
+  const sync = () => {
+    music.classList.toggle('off', !P.music);
+    music.textContent = P.music ? '🎵' : '🔇';
+    music.title = P.music ? 'Mute music' : 'Play music';
+    sw.classList.toggle('on', P.sfx);
+    vol.value = Math.round(P.vol * 100);
+    $$('.trackbtn', tracks).forEach((b, i) => b.classList.toggle('on', i === P.track));
+  };
+  AudioEng.TRACKS.forEach((t, i) => tracks.append(h('button', { class: 'trackbtn', onclick: () => { AudioEng.setTrack(i); if (!P.music) AudioEng.setMusic(true); sync(); } },
+    h('span', { text: t.icon }), h('span', { text: t.name, style: { flex: 1 } }), h('span', { class: 'eq', style: { visibility: i === P.track && P.music ? 'visible' : 'hidden' } }, h('b'), h('b'), h('b')))));
+  const refreshEq = () => $$('.trackbtn .eq', tracks).forEach((e, i) => { e.style.visibility = i === P.track && P.music ? 'visible' : 'hidden'; });
+  music.onclick = () => { AudioEng.setMusic(!P.music); sync(); refreshEq(); };
+  $('#btnPanel').onclick = () => panel.classList.toggle('open');
+  vol.oninput = () => AudioEng.setVol(vol.value / 100);
+  sw.onclick = () => { AudioEng.setSfx(!P.sfx); sync(); };
+  tracks.addEventListener('click', refreshEq);
+  sync();
+  // browsers only allow sound after a tap/keypress: start the music on the first one
+  const unlock = () => { AudioEng.unlock(); refreshEq(); };
+  addEventListener('pointerdown', unlock, { once: true });
+  addEventListener('keydown', unlock, { once: true });
+}
+
+function boot() {
+  Builder.init(); initAudioDock();
+
+  const pinIn = $('#pinIn');
+  pinIn.addEventListener('input', () => { pinIn.value = pinIn.value.replace(/\D/g, '').slice(0, 6); });
+  pinIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') Join.start(pinIn.value); });
+  $('#btnJoin').onclick = () => Join.start(pinIn.value);
+  $('#btnHost').onclick = () => Builder.open();
+  $('#btnBackHome').onclick = () => show('s-home');
+  $('#btnDice').onclick = () => { $('#nameIn').value = randomName(); AudioEng.sfx.pop(); };
+  $('#nameIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') Join.go(); });
+  $('#btnGo').onclick = () => Join.go();
+
+  const av = $('#avatars');
+  AVATARS.forEach((a) => av.append(h('button', { class: 'av' + (a === Join.emoji ? ' on' : ''), text: a, 'aria-label': 'Avatar ' + a, onclick: (e) => { Join.emoji = a; $$('button', av).forEach((b) => b.classList.toggle('on', b === e.currentTarget)); AudioEng.sfx.pop(); } })));
+
+  // host shortcut: Space / Enter presses the main button on the screen
+  document.addEventListener('keydown', (e) => {
+    if (!Session.cur || Session.cur.role !== 'host') return;
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (e.target && /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) return;
+    const b = $('#game .primary-action');
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+  });
+
+  // resume a running game after a refresh, or open straight from a ?pin= link
+  const params = new URLSearchParams(location.search);
+  if (Session.cur) { show('s-game'); Net.connect(); }
+  else {
+    show('s-home');
+    const p = (params.get('pin') || '').replace(/\D/g, '');
+    if (p.length === 6) { pinIn.value = p; Join.start(p); }
+  }
+}
+boot();
+</script>
+</body>
+</html>

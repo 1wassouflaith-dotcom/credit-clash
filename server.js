@@ -63,6 +63,13 @@ function perQuestionPoints(g) {
   return clamp(Math.round(280 / g.questions.length), 15, 60);
 }
 
+// choose which questions get played: the first `count`, or a random `count` when shuffle is on
+function pickQuestions(g) {
+  const pool = g.pool.slice();
+  if (g.shuffle) for (let i = pool.length - 1; i > 0; i--) { const j = crypto.randomInt(0, i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, g.count);
+}
+
 function rankPlayers(g) {
   const list = [...g.players.values()].sort(
     (a, b) => b.credit - a.credit || b.correct - a.correct || a.totalMs - b.totalMs || a.joinedAt - b.joinedAt
@@ -105,6 +112,7 @@ function hostView(g) {
   const v = {
     role: 'host', phase: g.phase, pin: g.pin, title: g.title,
     qIndex: g.qIndex, total: g.questions.length, remainingMs: remaining(g), gameLeftMs: gameLeft(g), maxMs: g.maxMs,
+    musicOn: g.musicOn, auto: g.auto, poolSize: g.pool.length,
     players: ranked.map((p) => playerPublic(p, g)),
     answeredCount: g.answers.size,
     connectedCount: ranked.filter((p) => p.conns > 0).length,
@@ -127,6 +135,7 @@ function playerView(g, p) {
   const v = {
     role: 'player', phase: g.phase, pin: g.pin, title: g.title,
     qIndex: g.qIndex, total: g.questions.length, remainingMs: remaining(g), gameLeftMs: gameLeft(g), maxMs: g.maxMs,
+    musicOn: g.musicOn,
     playerCount: g.players.size,
     me: {
       id: p.id, name: p.name, emoji: p.emoji, credit: p.credit, prevCredit: p.prevCredit,
@@ -254,7 +263,7 @@ function reveal(g) {
   g.dist = dist; g.stats = stats;
   rankPlayers(g);
   g.phase = 'reveal';
-  g.phaseEnd = 0;
+  g.phaseEnd = g.auto ? Date.now() + REVEAL_MS : 0;
   push(g, true);
   if (g.auto) g.timer = setTimeout(() => toBoardOrFinal(g), REVEAL_MS);
 }
@@ -272,7 +281,7 @@ function toBoardOrFinal(g) {
   clearTimer(g);
   if (g.qIndex >= g.questions.length - 1) { finishNow(g); return; }
   g.phase = 'board';
-  g.phaseEnd = 0;
+  g.phaseEnd = g.auto ? Date.now() + BOARD_MS : 0;
   push(g, true);
   if (g.auto) g.timer = setTimeout(() => beginCountdown(g), BOARD_MS);
 }
@@ -280,6 +289,7 @@ function toBoardOrFinal(g) {
 function rematch(g) {
   clearTimer(g); clearTimeout(g.deadlineTimer); g.startedAt = 0; g.deadline = 0;
   g.phase = 'lobby'; g.qIndex = -1; g.answers = new Map(); g.phaseEnd = 0; g.dist = null; g.stats = null;
+  g.questions = pickQuestions(g);
   for (const p of g.players.values()) {
     Object.assign(p, { credit: START_CREDIT, prevCredit: START_CREDIT, streak: 0, bestStreak: 0, correct: 0, totalMs: 0, last: null });
   }
@@ -303,6 +313,20 @@ function hostAction(g, body) {
       return;
     case 'end':
       finishNow(g); return;
+    case 'music':
+      g.musicOn = body.on === true || body.on === 'true'; push(g, true); return;
+    case 'auto': {
+      g.auto = body.on === true || body.on === 'true';
+      if (g.phase === 'reveal' || g.phase === 'board') {
+        clearTimer(g);
+        if (g.auto) {
+          const ms = g.phase === 'reveal' ? REVEAL_MS : BOARD_MS;
+          g.phaseEnd = Date.now() + ms;
+          g.timer = setTimeout(() => (g.phase === 'reveal' ? toBoardOrFinal(g) : beginCountdown(g)), ms);
+        } else g.phaseEnd = 0;
+      }
+      push(g, true); return;
+    }
     case 'rematch':
       if (g.phase === 'final') rematch(g); return;
     case 'kick': {
@@ -420,16 +444,19 @@ async function handle(req, res) {
         const title = clean(body.title, 60);
         if (!title) return json(res, 400, { error: 'Give your game a title.' });
         const defaultTime = clamp(parseInt(body.defaultTime, 10) || 8, 5, 120);
-        const questions = validateQuestions(body.questions, defaultTime);
+        const pool = validateQuestions(body.questions, defaultTime);
+        const count = clamp(parseInt(body.count, 10) || pool.length, 1, pool.length);
         const maxMs = clamp(parseInt(body.maxSeconds, 10) || 120, 30, 600) * 1000;
         const pin = makePin();
         if (!pin) return json(res, 503, { error: 'Could not allocate a PIN.' });
         const g = {
-          pin, title, questions, hostToken: rid(16), phase: 'lobby', qIndex: -1,
+          pin, title, pool, count, shuffle: body.shuffle === true, questions: [], musicOn: body.musicOn !== false,
+          hostToken: rid(16), phase: 'lobby', qIndex: -1,
           players: new Map(), answers: new Map(), clients: new Set(), timer: null, pushTimer: null,
           maxMs, auto: body.auto !== false, startedAt: 0, deadline: 0, deadlineTimer: null,
           phaseStart: 0, phaseEnd: 0, dist: null, stats: null, createdAt: Date.now(), lastActive: Date.now(),
         };
+        g.questions = pickQuestions(g);
         games.set(pin, g);
         return json(res, 200, { pin, hostToken: g.hostToken });
       }

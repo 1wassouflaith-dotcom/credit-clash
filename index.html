@@ -303,6 +303,49 @@ select.field option{color:#111}
 .kbhint{font-size:.9rem;color:var(--muted)}
 @media(max-width:700px){.answers.player{grid-template-columns:1fr}}
 .pq>.row:first-child{padding-right:120px}
+
+/* ---- host switches / question picker / auto strip ---- */
+.btn.small.ghost.offstate{background:rgba(255,77,94,.28);box-shadow:inset 0 0 0 2px var(--red);color:#fff}
+.btn.small.ghost.musicall,.btn.small.ghost.autotog{white-space:nowrap}
+.cntval{min-width:44px;text-align:center;font-size:1.7rem;font-weight:900}
+.qcard.benched{opacity:.5}
+.qcard.benched::after{content:"Not in this game";position:absolute;top:16px;left:62px;font-size:.8rem;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.4);color:var(--muted)}
+.autowrap{width:100%;display:flex;justify-content:center}
+.autostrip{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--muted);width:100%;max-width:520px;justify-content:center}
+.autostrip .ab{flex:1;max-width:280px;height:10px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}
+.autostrip .ab i{display:block;height:100%;transform-origin:left;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--gold))}
+
+/* ---- THE FINALE ---- */
+.finale{position:relative;width:100%;flex:1;min-height:74vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;overflow:hidden;border-radius:28px;background:radial-gradient(ellipse at 50% 42%,rgba(255,207,62,.12),rgba(8,3,30,0) 62%)}
+.finale .rays{position:absolute;left:50%;top:46%;width:150vmax;height:150vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,207,62,0) 0 9deg,rgba(255,207,62,.16) 9deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 55%);mask-image:radial-gradient(circle,#000 0,transparent 55%);opacity:0;transition:opacity 1s;animation:spinSlow 22s linear infinite;pointer-events:none;z-index:0}
+.finale.land .rays{opacity:1}
+@keyframes spinSlow{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.fh,.fslot,.fnm,.fsc,.fsub,.fgo{position:relative;z-index:1}
+.fh{font-size:clamp(2rem,5vw,3.8rem);font-weight:900;letter-spacing:.05em;text-shadow:0 6px 0 rgba(0,0,0,.3);animation:pulse 1s ease-in-out infinite}
+.finale.land .fh{animation:pop .6s both;color:var(--gold)}
+.fslot{width:clamp(190px,23vw,270px);height:clamp(190px,23vw,270px);border-radius:50%;display:grid;place-items:center;margin-top:46px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.3),rgba(255,255,255,.05));border:6px solid var(--line)}
+.finale.rolling .fslot{animation:rollglow .5s ease-in-out infinite}
+@keyframes rollglow{0%,100%{box-shadow:0 0 18px 2px rgba(61,178,255,.35)}50%{box-shadow:0 0 44px 10px rgba(61,178,255,.65)}}
+.fav{font-size:clamp(5rem,9vw,8rem);line-height:1}
+.fav.tick{animation:slotflip .13s ease-out}
+@keyframes slotflip{from{transform:translateY(-16px) scale(.88);opacity:.45}to{transform:none;opacity:1}}
+.finale.land .fslot{border-color:var(--gold);animation:winglow 1.6s ease-in-out infinite}
+.finale.land .fav{animation:pop .7s both}
+@keyframes winglow{0%,100%{box-shadow:0 0 34px 8px rgba(255,207,62,.55)}50%{box-shadow:0 0 80px 26px rgba(255,207,62,.85)}}
+.fcrown{position:absolute;top:-62px;left:50%;font-size:4.4rem;transform:translate(-50%,-320px);opacity:0;z-index:2}
+.finale.land .fcrown{animation:crowndrop .9s cubic-bezier(.3,1.5,.5,1) .2s forwards}
+@keyframes crowndrop{0%{transform:translate(-50%,-320px) rotate(-30deg);opacity:0}55%{opacity:1}100%{transform:translate(-50%,0) rotate(-8deg);opacity:1}}
+.fnm{font-size:clamp(2.2rem,5.5vw,4.2rem);font-weight:900;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
+.finale.rolling .fnm{opacity:.8;filter:blur(.8px)}
+.finale.land .fnm{background:linear-gradient(90deg,#fff,var(--gold),#fff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .7s both,shimmer 3s linear infinite}
+.fsc{font-size:clamp(2rem,4vw,3.2rem);font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;min-height:1.2em}
+.fsub{font-size:1.15rem;color:var(--muted);max-width:660px;min-height:1.4em}
+.fflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+.fflash.go{animation:flash .8s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.fgo{margin-top:8px;animation:pop .5s both}
+.fskip{position:absolute;right:14px;bottom:14px;opacity:.75;z-index:4}
+.fskip:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -379,6 +422,10 @@ select.field option{color:#111}
         <div class="chips" id="bTimes"></div>
         <label class="muted">Max game length (the game always ends on time)</label>
         <div class="chips" id="bMax"></div>
+        <label class="muted">How many questions to play?</label>
+        <div class="row" id="bPlay" style="flex-wrap:wrap;gap:10px"></div>
+        <label class="muted">Moving between questions</label>
+        <div class="chips" id="bAuto"></div>
         <div class="est" id="bEst"></div>
       </div>
       <div id="bList" style="display:flex;flex-direction:column;gap:14px"></div>
@@ -420,6 +467,8 @@ const AudioEng = (() => {
   const prefs = Object.assign({ music: true, sfx: true, vol: 0.6, track: 0 }, saved);
   const save = () => { try { localStorage.setItem('cc_audio', JSON.stringify(prefs)); } catch (e) {} };
   let timer = null, step = 0, nextTime = 0, playing = false, level = 1; // level 0 calm,1 normal,2 intense
+  let hostMuted = false; // the host can switch music off for everybody; it beats each player's own setting
+  const wantMusic = () => prefs.music && !hostMuted;
 
   const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const P = (a) => a; // readability
@@ -450,7 +499,7 @@ const AudioEng = (() => {
       comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -14; comp.ratio.value = 4;
       master = ctx.createGain(); master.gain.value = prefs.vol;
-      musicBus = ctx.createGain(); musicBus.gain.value = prefs.music ? 0.5 : 0;
+      musicBus = ctx.createGain(); musicBus.gain.value = wantMusic() ? 0.5 : 0;
       sfxBus = ctx.createGain(); sfxBus.gain.value = prefs.sfx ? 0.9 : 0;
       musicBus.connect(master); sfxBus.connect(master); master.connect(comp); comp.connect(ctx.destination);
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -541,15 +590,18 @@ const AudioEng = (() => {
     unlock() {
       if (!init()) return;
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      if (prefs.music) { fade(musicBus, 0.5); startLoop(); }
+      if (wantMusic()) { fade(musicBus, 0.5); startLoop(); }
     },
-    setMusic(on) {
-      prefs.music = on; save();
+    applyMusic() {
       if (!init()) return;
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      if (on) { startLoop(); fade(musicBus, 0.5); }
-      else { fade(musicBus, 0, 0.25); setTimeout(() => { if (!prefs.music) stopLoop(); }, 500); }
+      if (wantMusic()) { startLoop(); fade(musicBus, 0.5); }
+      else { fade(musicBus, 0, 0.25); setTimeout(() => { if (!wantMusic()) stopLoop(); }, 500); }
     },
+    setMusic(on) { prefs.music = on; save(); this.applyMusic(); },
+    // host-wide mute: true = music silenced for this device no matter what the player chose
+    setHostMuted(v) { v = !!v; if (v === hostMuted) return; hostMuted = v; if (ctx) this.applyMusic(); },
+    isHostMuted() { return hostMuted; },
     setSfx(on) { prefs.sfx = on; save(); if (ctx) fade(sfxBus, on ? 0.9 : 0, 0.1); },
     setVol(v) { prefs.vol = v; save(); if (ctx) master.gain.setTargetAtTime(v, ctx.currentTime, 0.05); },
     setTrack(i) { prefs.track = i; save(); step = 0; if (ctx) nextTime = ctx.currentTime + 0.1; },
@@ -576,6 +628,40 @@ const AudioEng = (() => {
         [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, t + i * 0.09, 0.3, 0.4, sfxBus));
       },
       whoosh() { if (!this._ok()) return; const t = ctx.currentTime; noise(t, 0.5, 0.25, 0, sfxBus, 900); },
+      slot(k) { if (!this._ok()) return; tone('triangle', 520 + k * 520, ctx.currentTime, 0.06, 0.28, sfxBus, { a: 0.003 }); },
+      drumroll(secs) {
+        if (!this._ok()) return () => {};
+        const t = ctx.currentTime, bus = ctx.createGain(); bus.gain.value = 1; bus.connect(sfxBus);
+        for (let tt = t; tt < t + secs;) {
+          const k = (tt - t) / secs;
+          noise(tt, 0.08, 0.1 + 0.32 * k, 1400, bus);
+          tone('triangle', 170 + 90 * k, tt, 0.07, 0.12 + 0.22 * k, bus, { slideTo: 110, a: 0.003 });
+          tt += 0.17 - 0.12 * k;
+        }
+        const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+        o.type = 'sawtooth'; lp.type = 'lowpass';
+        o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(466, t + secs);
+        lp.frequency.setValueAtTime(300, t); lp.frequency.exponentialRampToValueAtTime(4200, t + secs);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + secs - 0.05); g.gain.linearRampToValueAtTime(0.0001, t + secs + 0.04);
+        o.connect(lp); lp.connect(g); g.connect(bus); o.start(t); o.stop(t + secs + 0.1);
+        return () => { try { bus.gain.cancelScheduledValues(ctx.currentTime); bus.gain.setTargetAtTime(0, ctx.currentTime, 0.02); } catch (e) {} };
+      },
+      boom() {
+        if (!this._ok()) return; const t = ctx.currentTime;
+        tone('sine', 150, t, 1.0, 0.95, sfxBus, { slideTo: 36, a: 0.003 });
+        noise(t, 0.7, 0.38, 0, sfxBus, 700); noise(t, 0.35, 0.2, 5000, sfxBus);
+      },
+      fanfare() {
+        if (!this._ok()) return; const t = ctx.currentTime;
+        const hit = (notes, at, dur, v) => notes.forEach((f) => {
+          tone('square', f, t + at, dur, v, sfxBus, { lp: 3400 }); tone('sawtooth', f, t + at, dur, v * 0.7, sfxBus, { lp: 2200, detune: 7 });
+          tone('triangle', f / 2, t + at, dur, v * 1.4, sfxBus);
+        });
+        hit([523, 659, 784], 0, 0.2, 0.14); hit([523, 659, 784], 0.22, 0.2, 0.14);
+        hit([587, 740, 880], 0.44, 0.22, 0.14); hit([784, 988, 1175], 0.68, 0.22, 0.14);
+        hit([1047, 1319, 1568, 2093], 0.95, 1.5, 0.12);
+        noise(t + 0.95, 0.9, 0.14, 7000, sfxBus);
+      },
       win() {
         if (!this._ok()) return; const t = ctx.currentTime;
         [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => {
@@ -765,6 +851,9 @@ const SAMPLE_DECK = {
   title: 'Credit Score Showdown',
   defaultTime: 8,
   maxSeconds: 120,
+  count: 6,
+  shuffle: false,
+  auto: true,
   questions: [
     { text: 'What does a credit score mainly measure?', options: ['How likely you are to repay borrowed money', 'How much money you earn', 'How much cash is in your bank account', 'How old you are'], correct: 0, explanation: 'A credit score estimates how reliably you repay debt. Your income is NOT part of it.' },
     { text: 'Which factor has the BIGGEST impact on a FICO credit score?', options: ['Types of credit you have', 'Length of credit history', 'Payment history', 'Opening new accounts'], correct: 2, explanation: 'Payment history is about 35% of a FICO score. Amounts owed is ~30%, history length ~15%, new credit ~10%, credit mix ~10%.' },
@@ -772,12 +861,20 @@ const SAMPLE_DECK = {
     { text: 'You have a $1,000 credit limit and a $600 balance. What is your utilization?', options: ['6%', '40%', '100%', '60%'], correct: 3, explanation: '600 ÷ 1,000 = 60%. To get under the 30% guideline you would want a balance of $300 or less.' },
     { text: 'If you only pay the minimum on a credit card each month, what usually happens?', options: ['The balance disappears quickly', 'You pay a lot of interest and stay in debt much longer', 'Interest stops growing', 'Your score drops automatically'], correct: 1, explanation: 'Minimum payments mostly cover interest, so the balance shrinks very slowly. Paying the full statement balance avoids interest.' },
     { text: 'On the FICO scale, which score range is generally called "Good"?', options: ['300–579', '580–669', '800–850', '670–739'], correct: 3, explanation: 'Poor 300–579 · Fair 580–669 · Good 670–739 · Very Good 740–799 · Exceptional 800–850.' },
+    { text: 'What is a "hard inquiry" on your credit report?', options: ['You checking your own credit score', 'A lender checking your credit because you applied for credit', 'A late payment being reported', 'A card being closed'], correct: 1, explanation: 'Hard inquiries happen when you apply for credit and can dip your score a little for a short time. Checking your own score is a "soft" inquiry and is harmless.' },
+    { text: 'What does APR tell you?', options: ['The yearly cost of borrowing money, as a percentage', 'How often you pay on time', 'How much you are allowed to spend', 'When your bill is due'], correct: 0, explanation: 'APR (annual percentage rate) is the yearly cost of a loan or card, including interest and some fees. Lower APR = cheaper to borrow.' },
+    { text: 'Which habit is the best way for a beginner to build good credit?', options: ['Max out a new card, then pay it off slowly', 'Open five cards in one month', 'Use a card for small buys and pay the full balance on time', 'Avoid credit completely so nothing can go wrong'], correct: 2, explanation: 'On-time payments build positive history. With no credit use at all, lenders have no score to look at.' },
+    { text: 'How long can most late payments stay on your credit report?', options: ['30 days', 'About 1 year', 'Up to 7 years', 'Until you turn 65'], correct: 2, explanation: 'Most negative marks, like late payments, can stay for up to 7 years (some bankruptcies up to 10). Their impact fades as they age.' },
+    { text: 'What is compound interest?', options: ['Interest charged only on the original amount', 'Interest on your original money AND on the interest already added', 'A one-time fee for opening an account', 'Interest that never changes'], correct: 1, explanation: 'With compound interest, interest earns interest — great for savings and investing, costly for debt.' },
+    { text: 'What is an emergency fund mainly for?', options: ['Buying the newest phone', 'Surprise costs like car repairs or medical bills', 'Paying for a vacation', 'Investing in stocks'], correct: 1, explanation: 'An emergency fund covers surprises so you do not need to borrow. A common goal is 3–6 months of living expenses.' },
+    { text: 'Using the 50/30/20 rule on a $100 paycheck, how much goes to savings and paying off debt?', options: ['$50', '$30', '$20', '$10'], correct: 2, explanation: '50% needs, 30% wants, 20% savings & debt payoff → $50 / $30 / $20.' },
+    { text: 'What is the main difference between a debit card and a credit card?', options: ['Debit spends your own bank money; credit borrows money you must repay', 'Debit cards charge more interest', 'Credit cards spend your own bank money', 'There is no difference'], correct: 0, explanation: 'Debit takes money you already have. Credit is a loan — pay on time and in full to build credit and avoid interest.' },
   ],
 };
 
 const Builder = (() => {
-  let deck = store.get('cc_deck2', null) || JSON.parse(JSON.stringify(SAMPLE_DECK));
-  const persist = () => store.set('cc_deck2', deck);
+  let deck = store.get('cc_deck3', null) || JSON.parse(JSON.stringify(SAMPLE_DECK));
+  const persist = () => store.set('cc_deck3', deck);
 
   function blankQ() { return { text: '', options: ['', '', '', ''], correct: 0, explanation: '', time: 0 }; }
 
@@ -787,14 +884,34 @@ const Builder = (() => {
     TIME_CHOICES.forEach((t) => chips.append(h('button', { class: 'chip' + (deck.defaultTime === t ? ' on' : ''), text: t + 's', onclick: () => { deck.defaultTime = t; persist(); render(); } })));
     const mx = $('#bMax'); mx.textContent = '';
     MAX_CHOICES.forEach((t) => mx.append(h('button', { class: 'chip' + (deck.maxSeconds === t ? ' on' : ''), text: fmtT(t), onclick: () => { deck.maxSeconds = t; persist(); render(); } })));
-    const est = deck.questions.reduce((a, q) => a + 3 + (q.time || deck.defaultTime) + 4 + 3, 0) - 3;
+    const len = deck.questions.length;
+    if (deck.all) deck.count = len;
+    deck.count = clampN(parseInt(deck.count, 10) || Math.min(6, len) || 1, 1, Math.max(1, len));
+    const play = $('#bPlay'); play.textContent = '';
+    const setCount = (n) => { deck.count = clampN(n, 1, Math.max(1, len)); deck.all = deck.count === len; persist(); render(); };
+    play.append(
+      h('button', { class: 'icon-btn', title: 'Fewer questions', 'aria-label': 'Fewer questions', text: '−', onclick: () => setCount(deck.count - 1) }),
+      h('b', { class: 'cntval', text: String(deck.count) }),
+      h('button', { class: 'icon-btn', title: 'More questions', 'aria-label': 'More questions', text: '＋', onclick: () => setCount(deck.count + 1) }),
+      h('span', { class: 'muted', text: 'of ' + len + ' in your list' }),
+      h('button', { class: 'chip' + (deck.count === len ? ' on' : ''), text: 'All', onclick: () => setCount(len) }),
+      h('button', { class: 'chip' + (deck.shuffle ? ' on' : ''), text: '🔀 Random picks & order', title: 'Play a random set of questions in a random order (different every game)', onclick: () => { deck.shuffle = !deck.shuffle; persist(); render(); } }));
+    const au = $('#bAuto'); au.textContent = '';
+    au.append(
+      h('button', { class: 'chip' + (deck.auto !== false ? ' on' : ''), text: '⏭ Auto-advance (recommended)', onclick: () => { deck.auto = true; persist(); render(); } }),
+      h('button', { class: 'chip' + (deck.auto === false ? ' on' : ''), text: "✋ I'll click Next myself", onclick: () => { deck.auto = false; persist(); render(); } }));
+    const per = (q) => 3 + (q.time || deck.defaultTime) + 4 + 3;
+    const pool = deck.shuffle ? deck.questions : deck.questions.slice(0, deck.count);
+    const avg = pool.length ? pool.reduce((a, q) => a + per(q), 0) / pool.length : 0;
+    const est = Math.round(avg * deck.count) - 3;
+    const fit = avg ? Math.max(1, Math.floor((deck.maxSeconds + 3) / avg)) : 0;
     const e = $('#bEst'); e.className = 'est' + (est > deck.maxSeconds ? ' bad' : '');
     e.textContent = est > deck.maxSeconds
-      ? '⏱ About ' + fmtT(Math.max(0, est)) + ' of play — the game will end at ' + fmtT(deck.maxSeconds) + ', so the last questions get cut. Shorten the timers or remove questions.'
+      ? '⏱ About ' + fmtT(Math.max(0, est)) + ' of play — but the game ends at ' + fmtT(deck.maxSeconds) + ', so the last questions get cut. About ' + fit + ' questions fit: lower the count or the timers.'
       : '⏱ Fits! About ' + fmtT(Math.max(0, est)) + ' of play (' + fmtT(deck.maxSeconds) + ' max). Players answering early makes it even faster.';
     const list = $('#bList'); list.textContent = '';
-    deck.questions.forEach((q, i) => list.append(card(q, i)));
-    $('#bCount').textContent = deck.questions.length + ' question' + (deck.questions.length === 1 ? '' : 's');
+    deck.questions.forEach((q, i) => { const c = card(q, i); if (!deck.shuffle && i >= deck.count) c.classList.add('benched'); list.append(c); });
+    $('#bCount').textContent = deck.count < len ? 'Playing ' + deck.count + ' of ' + len + ' questions' : len + ' question' + (len === 1 ? '' : 's');
   }
 
   function card(q, i) {
@@ -841,7 +958,7 @@ const Builder = (() => {
     const err = validate(); if (err) return toast(err, true);
     const btn = $('#bLaunch'); btn.disabled = true;
     try {
-      const r = await api('/api/create', { title: $('#bTitle').value.trim(), defaultTime: deck.defaultTime, maxSeconds: deck.maxSeconds, questions: deck.questions });
+      const r = await api('/api/create', { title: $('#bTitle').value.trim(), defaultTime: deck.defaultTime, maxSeconds: deck.maxSeconds, questions: deck.questions, count: deck.count, shuffle: !!deck.shuffle, auto: deck.auto !== false });
       Session.save({ role: 'host', pin: r.pin, token: r.hostToken });
       Net.connect();
     } catch (e) { toast(e.message, true); }
@@ -854,7 +971,7 @@ const Builder = (() => {
     $('#bTitle').addEventListener('input', (e) => { deck.title = e.target.value; persist(); });
     $('#bAdd').onclick = () => { deck.questions.push(blankQ()); persist(); render(); const l = $('#bList').lastElementChild; if (l) { l.scrollIntoView({ behavior: 'smooth', block: 'center' }); const t = $('textarea', l); if (t) t.focus({ preventScroll: true }); } };
     $('#bSample').onclick = () => { deck = JSON.parse(JSON.stringify(SAMPLE_DECK)); persist(); render(); toast('Sample deck loaded — edit anything you like!'); };
-    $('#bClear').onclick = () => { deck = { title: '', defaultTime: deck.defaultTime || 8, maxSeconds: deck.maxSeconds || 120, questions: [blankQ()] }; persist(); render(); };
+    $('#bClear').onclick = () => { deck = { title: '', defaultTime: deck.defaultTime || 8, maxSeconds: deck.maxSeconds || 120, shuffle: false, auto: deck.auto !== false, all: true, count: 1, questions: [blankQ()] }; persist(); render(); };
     $('#bBack').onclick = () => show('s-home');
     $('#bLaunch').onclick = launch;
     $('#bIO').onclick = () => { $('#ioText').value = JSON.stringify(deck, null, 1); $('#ioModal').hidden = false; };
@@ -872,12 +989,13 @@ const Builder = (() => {
           explanation: String((q && q.explanation) || '').slice(0, 400),
           time: parseInt(q && q.time, 10) || 0,
         }));
-        deck = { title: String(d.title || deck.title || '').slice(0, 60), defaultTime: TIME_CHOICES.includes(d.defaultTime) ? d.defaultTime : deck.defaultTime, maxSeconds: MAX_CHOICES.includes(d.maxSeconds) ? d.maxSeconds : deck.maxSeconds, questions: norm };
+        deck = { title: String(d.title || deck.title || '').slice(0, 60), defaultTime: TIME_CHOICES.includes(d.defaultTime) ? d.defaultTime : deck.defaultTime, maxSeconds: MAX_CHOICES.includes(d.maxSeconds) ? d.maxSeconds : deck.maxSeconds, shuffle: !!d.shuffle, auto: d.auto !== false, count: clampN(parseInt(d.count, 10) || norm.length, 1, norm.length), all: !d.count || parseInt(d.count, 10) >= norm.length, questions: norm };
         persist(); render(); $('#ioModal').hidden = true; toast('Imported ' + norm.length + ' questions');
       } catch (e) { toast('That does not look like a valid deck.', true); }
     };
     if (!TIME_CHOICES.includes(deck.defaultTime)) deck.defaultTime = 8;
     if (!MAX_CHOICES.includes(deck.maxSeconds)) deck.maxSeconds = 120;
+    if (deck.auto == null) deck.auto = true;
   }
   return { init, open, getDeck: () => deck };
 })();
@@ -935,7 +1053,7 @@ const LEVELS = { lobby: 0, countdown: 1, question: 2, reveal: 1, board: 1, final
 
 const Game = {
   cur: null, st: null, endsAt: 0, gameEndsAt: 0,
-  reset() { if (this.cur && this.cur.destroy) this.cur.destroy(); this.cur = null; this.st = null; $('#game').textContent = ''; },
+  reset() { if (this.cur && this.cur.destroy) this.cur.destroy(); this.cur = null; this.st = null; $('#game').textContent = ''; AudioEng.setHostMuted(false); if (window.__syncDock) window.__syncDock(); },
   render(st) {
     this.st = st; this.endsAt = Date.now() + (st.remainingMs || 0);
     this.gameEndsAt = st.gameLeftMs != null ? Date.now() + st.gameLeftMs : 0;
@@ -951,6 +1069,7 @@ const Game = {
       if (scr.mounted) scr.mounted();
     }
     if (this.cur.update) this.cur.update(st);
+    syncHostFlags(st);
   },
 };
 let clockT = 0;
@@ -967,13 +1086,41 @@ let clockT = 0;
 /* ===================== SHARED SCREEN PIECES ===================== */
 const ICONS = ['💳', '🏦', '💰', '📈'];
 
+/* the host's two switches: music for EVERYONE, and auto-advance. Labels are kept fresh by syncHostFlags(). */
+function hostTools(st) {
+  const music = h('button', { class: 'btn ghost small musicall', title: "Turn the music on or off on every player's screen", onclick: () => hostAct('music', { on: !(Game.st && Game.st.musicOn !== false) }) });
+  const auto = st.phase === 'final' ? null : h('button', { class: 'btn ghost small autotog', title: 'When on, the game moves to the next step by itself', onclick: () => hostAct('auto', { on: !(Game.st && Game.st.auto) }) });
+  return [music, auto];
+}
+function syncHostFlags(st) {
+  AudioEng.setHostMuted(st.musicOn === false);
+  $$('.musicall').forEach((b) => { const on = st.musicOn !== false; b.textContent = on ? '🎵 Music: ON for all' : '🔇 Music: OFF for all'; b.classList.toggle('offstate', !on); });
+  $$('.autotog').forEach((b) => { b.textContent = st.auto ? '⏭ Auto: ON' : '✋ Auto: OFF'; b.classList.toggle('offstate', !st.auto); });
+  if (window.__syncDock) window.__syncDock();
+}
+
+/* thin progress strip that shows the game is about to move on by itself */
+function autoStrip(st, label) {
+  let total = Math.max(1, st.remainingMs || 1), auto = !!st.auto;
+  const i = h('i'), t = h('span'), off = h('div', { class: 'muted', text: 'Auto-advance is off — press the button (or Space) when you are ready.' });
+  const on = h('div', { class: 'autostrip' }, h('div', { class: 'ab' }, i), t);
+  const el = h('div', { class: 'autowrap' }, on, off);
+  const show = () => { on.hidden = !auto; off.hidden = auto; };
+  show();
+  return {
+    el,
+    update(s) { auto = !!s.auto; if (s.remainingMs) total = Math.max(total, s.remainingMs); show(); },
+    tick(ms) { if (!auto) return; i.style.transform = 'scaleX(' + clampN(ms / total, 0, 1).toFixed(3) + ')'; t.textContent = label + ' ' + Math.max(0, Math.ceil(ms / 1000)) + 's'; },
+  };
+}
+
 function topbar(st, extra) {
   const left = h('div', { class: 'row', style: { flexWrap: 'wrap' } },
     h('span', { class: 'badge gold', text: st.title }),
     h('span', { class: 'badge', text: 'PIN ' + st.pin }),
     st.qIndex >= 0 && st.phase !== 'final' ? h('span', { class: 'badge', text: 'Question ' + (st.qIndex + 1) + ' / ' + st.total }) : null,
     st.phase !== 'lobby' && st.phase !== 'final' ? h('span', { class: 'badge clock gameclock', text: '⏱ 2:00' }) : null);
-  return h('div', { class: 'topbar' }, left, extra || h('span'));
+  return h('div', { class: 'topbar' }, left, h('div', { class: 'row', style: { flexWrap: 'wrap' } }, hostTools(st), extra));
 }
 
 function endGameBtn() {
@@ -1068,6 +1215,71 @@ async function joinInfo(pin) {
   return { url: base + '/?pin=' + pin, label: base.replace(/^https?:\/\//, '') };
 }
 
+/* ===================== THE FINALE: who won? (drumroll → name roulette → big reveal) ===================== */
+function winnerStage(ranked, opts) {
+  const ROLL = 4600;
+  const w = ranked[0], second = ranked[1];
+  const youWon = !!(opts.meId && w.id === opts.meId);
+  const pool = ranked.length > 1 ? ranked.slice(0, 12).map((p) => [p.emoji, p.name]) : ['💳', '💰', '🏦', '📈', '🪙', '💵'].map((e) => [e, '???']);
+  const head = h('div', { class: 'fh', text: 'AND THE WINNER IS…' });
+  const av = h('div', { class: 'fav', text: '❓' });
+  const crown = h('div', { class: 'fcrown', text: '👑' });
+  const nm = h('div', { class: 'fnm', text: ' ' });
+  const sc = h('div', { class: 'fsc', text: ' ' });
+  const sub = h('div', { class: 'fsub', text: ' ' });
+  const flash = h('div', { class: 'fflash' });
+  const go = h('button', { class: 'btn big primary-action fgo', text: opts.cta || 'See the results ▶', hidden: true, onclick: () => done() });
+  const skip = h('button', { class: 'btn ghost small fskip', text: 'Skip ⏭', onclick: () => done() });
+  const el = h('div', { class: 'finale rolling' }, h('div', { class: 'rays' }), flash, head, h('div', { class: 'fslot' }, crown, av), nm, sc, sub, go, skip);
+  const T = []; let stopRoll = null, ended = false, landed = false;
+  const later = (fn, ms) => { T.push(setTimeout(fn, ms)); };
+  function flip(emoji, name) {
+    av.textContent = emoji; nm.textContent = name;
+    av.classList.remove('tick'); void av.offsetWidth; av.classList.add('tick');
+  }
+  function done() {
+    if (ended) return; ended = true;
+    if (stopRoll) stopRoll();
+    T.forEach(clearTimeout);
+    opts.onDone();
+  }
+  function land() {
+    if (landed || ended) return; landed = true;
+    const t = tierOf(w.credit);
+    el.classList.remove('rolling'); el.classList.add('land');
+    AudioEng.sfx.boom(); flash.classList.add('go');
+    flip(w.emoji, w.name);
+    head.textContent = youWon ? '🎉 YOU WON! 🎉' : '🏆 THE WINNER! 🏆';
+    countUp(sc, 600, w.credit, 1500, (v) => '💳 ' + Math.round(v));
+    sc.style.color = t.color;
+    const photo = second && second.credit === w.credit;
+    sub.textContent = (photo ? '📸 Photo finish — tied on credit, won on the tie-breaker (most correct, then fastest). '
+      : second ? 'Beat ' + second.name + ' by ' + (w.credit - second.credit) + ' points. ' : 'A perfect solo run! ') + t.name + ' credit.';
+    FX.confetti(260); FX.coins(innerWidth / 2, innerHeight * 0.4, 36);
+    later(() => { AudioEng.sfx.fanfare(); AudioEng.setLevel(2); }, 300);
+    later(() => { FX.burst(innerWidth * 0.2, innerHeight * 0.55, 70); FX.burst(innerWidth * 0.8, innerHeight * 0.55, 70); AudioEng.sfx.pop(); }, 1000);
+    later(() => { FX.confetti(180); FX.coins(innerWidth / 2, innerHeight * 0.3, 30); }, 2100);
+    later(() => { go.hidden = false; skip.hidden = true; }, 1600);
+    later(() => done(), 9500);
+  }
+  return {
+    el,
+    start() {
+      AudioEng.setLevel(0);
+      stopRoll = AudioEng.sfx.drumroll(ROLL / 1000);
+      let elapsed = 0, d = 65, i = Math.floor(Math.random() * pool.length);
+      (function step() {
+        if (ended || landed) return;
+        i = (i + 1) % pool.length; flip(pool[i][0], pool[i][1]);
+        AudioEng.sfx.slot(Math.random());
+        elapsed += d; d = Math.min(d * 1.12, 480);
+        if (elapsed >= ROLL) land(); else later(step, d);
+      })();
+    },
+    destroy() { ended = true; if (stopRoll) stopRoll(); T.forEach(clearTimeout); },
+  };
+}
+
 const HostScreens = {
   lobby(st) {
     const known = new Map();
@@ -1087,7 +1299,7 @@ const HostScreens = {
           h('div', { class: 'pin' }, st.pin.split('').map((d, i) => h('b', { text: d, style: { animationDelay: (i * 0.09) + 's' } }))),
           qrBox,
           startBtn,
-          h('div', { class: 'muted', style: { fontSize: '.85rem' }, text: 'Max game length ' + Math.round(st.maxMs / 60000 * 10) / 10 + ' min — it auto-advances. Space = start / skip.' })),
+          h('div', { class: 'muted', style: { fontSize: '.85rem' }, text: st.total + ' question' + (st.total === 1 ? '' : 's') + ' · max ' + Math.round(st.maxMs / 60000 * 10) / 10 + ' min' + (st.auto ? ' · moves on by itself' : ' · you click Next') + '. Space = start / skip.' })),
         h('div', { class: 'card' }, count, h('div', { style: { height: '12px' } }), bubbles, wait)));
     return {
       el,
@@ -1130,7 +1342,9 @@ const HostScreens = {
     return {
       el,
       update(s) {
-        pill.textContent = '👥 ' + s.answeredCount + ' / ' + s.connectedCount + ' answered';
+        const all = s.connectedCount > 0 && s.answeredCount >= s.connectedCount;
+        pill.textContent = all ? '✅ Everyone answered — moving on!' : '👥 ' + s.answeredCount + ' / ' + s.connectedCount + ' answered';
+        pill.classList.toggle('gold', all);
         s.players.forEach((p) => { if (p.answered && !seen.has(p.id)) { seen.add(p.id); arow.append(h('span', { text: p.emoji, title: p.name, style: { fontSize: '1.6rem', animation: 'pop .4s both' } })); AudioEng.sfx.lock(); } });
       },
       tick(ms) {
@@ -1153,6 +1367,7 @@ const HostScreens = {
       return c;
     });
     const last = st.qIndex >= st.total - 1;
+    const strip = autoStrip(st, last ? 'Final results in' : 'Leaderboard in');
     const el = h('div', { class: 'gscreen' },
       topbar(st, h('div', { class: 'row' }, endGameBtn())),
       h('div', { class: 'qtext', text: q.text }),
@@ -1162,8 +1377,8 @@ const HostScreens = {
         h('span', { class: 'badge', text: '⏰ ' + st.stats.missed + ' missed' })),
       h('div', { class: 'answers' }, cards),
       st.explanation ? h('div', { class: 'expl' }, h('span', { class: 'ic', text: '💡' }), h('div', { text: st.explanation })) : null,
-      h('div', { class: 'hostbar' }, h('button', { class: 'btn big primary-action', text: last ? 'Final results 🏆' : 'Leaderboard 📊', onclick: () => hostAct('next') })));
-    return { el, mounted() { AudioEng.sfx.whoosh(); } };
+      h('div', { class: 'hostbar' }, strip.el, h('button', { class: 'btn big primary-action', text: last ? 'Final results 🏆' : 'Leaderboard 📊 (skip wait)', onclick: () => hostAct('next') })));
+    return { el, mounted() { AudioEng.sfx.whoosh(); }, update: strip.update, tick: strip.tick };
   },
 
   board(st) {
@@ -1197,40 +1412,49 @@ const HostScreens = {
       });
     }, 900));
     const last = st.qIndex >= st.total - 1;
+    const strip = autoStrip(st, 'Next question in');
     const el = h('div', { class: 'gscreen' },
       topbar(st, h('div', { class: 'row' }, endGameBtn())),
       h('h2', { text: '📊 Credit leaderboard', style: { fontSize: 'clamp(1.8rem,4vw,2.6rem)' } }),
       wrap,
       st.players.length > LIMIT ? h('div', { class: 'muted', text: '+ ' + (st.players.length - LIMIT) + ' more players' }) : null,
-      h('div', { class: 'hostbar' }, h('button', { class: 'btn big primary-action', text: last ? 'Final results 🏆' : 'Next question ▶', onclick: () => hostAct('next') })));
-    return { el, destroy() { timers.forEach(clearTimeout); } };
+      h('div', { class: 'hostbar' }, strip.el, h('button', { class: 'btn big primary-action', text: last ? 'Final results 🏆' : 'Next question ▶ (skip wait)', onclick: () => hostAct('next') })));
+    return { el, update: strip.update, tick: strip.tick, destroy() { timers.forEach(clearTimeout); } };
   },
 
   final(st) {
-    const top = st.players.slice(0, 3), rest = st.players.slice(3, 15);
-    const order = top.length === 1 ? [top[0]] : top.length === 2 ? [top[1], top[0]] : [top[1], top[0], top[2]];
-    const timers = [];
-    const delays = { 3: [0.2, 0.9], 2: [1.2, 1.9], 1: [2.3, 3.0] };
-    const pod = h('div', { class: 'podium' }, order.map((p) => {
-      const [cd, wd] = delays[p.rank]; const t = tierOf(p.credit);
-      return h('div', { class: 'pod p' + p.rank },
-        h('div', { class: 'who', style: { '--wd': wd + 's' } },
-          p.rank === 1 ? h('div', { text: '👑', style: { fontSize: '2.4rem', animation: 'bounce 1.4s infinite' } }) : null,
-          h('div', { class: 'av', text: p.emoji }), h('div', { class: 'nm', text: p.name }),
-          h('div', { class: 'sc', text: String(p.credit) }), h('div', { class: 'tr', text: t.name, style: { background: t.color } })),
-        h('div', { class: 'col', style: { '--cd': cd + 's' }, text: String(p.rank) }));
-    }));
-    timers.push(setTimeout(() => { FX.confetti(220); AudioEng.sfx.win(); }, 3000));
-    const el = h('div', { class: 'gscreen' },
-      topbar(st, h('button', { class: 'btn ghost small', text: 'Close game', onclick: () => leaveToHome(true) })),
-      h('h2', { text: '🏆 Final credit scores', style: { fontSize: 'clamp(1.8rem,4vw,2.6rem)' } }),
-      pod,
-      rest.length ? h('div', { class: 'rest' }, rest.map((p, i) => h('div', { class: 'rr', style: { animationDelay: (3.4 + i * 0.08) + 's', opacity: 0, animationFillMode: 'forwards' } },
-        h('b', { text: '#' + p.rank, style: { color: 'var(--gold)', width: '34px' } }), h('span', { text: p.emoji, style: { fontSize: '1.5rem' } }), h('span', { text: p.name }), h('span', { class: 'sc', text: String(p.credit), style: { color: tierOf(p.credit).color } })))) : null,
-      h('div', { class: 'hostbar' },
-        h('button', { class: 'btn big primary-action', text: '🔁 Play again (same players)', onclick: () => hostAct('rematch') }),
-        h('button', { class: 'btn ghost', text: 'New game', onclick: () => { leaveToHome(true); Builder.open(); } })));
-    return { el, destroy() { timers.forEach(clearTimeout); } };
+    const timers = []; let stage = null, shown = false;
+    const el = h('div', { class: 'gscreen' });
+    function results() {
+      if (shown) return; shown = true;
+      el.textContent = ''; FX.clear(); AudioEng.setLevel(1);
+      const top = st.players.slice(0, 3), rest = st.players.slice(3, 15);
+      const order = top.length === 1 ? [top[0]] : top.length === 2 ? [top[1], top[0]] : [top[1], top[0], top[2]];
+      const delays = { 3: [0.1, 0.5], 2: [0.5, 0.9], 1: [0.9, 1.3] };
+      const pod = h('div', { class: 'podium' }, order.map((p) => {
+        const [cd, wd] = delays[p.rank]; const t = tierOf(p.credit);
+        return h('div', { class: 'pod p' + p.rank },
+          h('div', { class: 'who', style: { '--wd': wd + 's' } },
+            p.rank === 1 ? h('div', { text: '👑', style: { fontSize: '2.4rem', animation: 'bounce 1.4s infinite' } }) : null,
+            h('div', { class: 'av', text: p.emoji }), h('div', { class: 'nm', text: p.name }),
+            h('div', { class: 'sc', text: String(p.credit) }), h('div', { class: 'tr', text: t.name, style: { background: t.color } })),
+          h('div', { class: 'col', style: { '--cd': cd + 's' }, text: String(p.rank) }));
+      }));
+      timers.push(setTimeout(() => { FX.confetti(110); }, 1300));
+      el.append(
+        topbar(st, h('button', { class: 'btn ghost small', text: 'Close game', onclick: () => leaveToHome(true) })),
+        h('h2', { text: '🏆 Final credit scores', style: { fontSize: 'clamp(1.8rem,4vw,2.6rem)' } }),
+        pod,
+        rest.length ? h('div', { class: 'rest' }, rest.map((p, i) => h('div', { class: 'rr', style: { animationDelay: (1.5 + i * 0.08) + 's', opacity: 0, animationFillMode: 'forwards' } },
+          h('b', { text: '#' + p.rank, style: { color: 'var(--gold)', width: '34px' } }), h('span', { text: p.emoji, style: { fontSize: '1.5rem' } }), h('span', { text: p.name }), h('span', { class: 'sc', text: String(p.credit), style: { color: tierOf(p.credit).color } })))) : null,
+        h('div', { class: 'hostbar' },
+          h('button', { class: 'btn big primary-action', text: '🔁 Play again (same players)', onclick: () => hostAct('rematch') }),
+          h('button', { class: 'btn ghost', text: 'New game', onclick: () => { leaveToHome(true); Builder.open(); } })));
+      syncHostFlags(Game.st || st);
+    }
+    if (!st.players.length) results();
+    else { stage = winnerStage(st.players, { cta: 'See the podium ▶', onDone: results }); el.append(stage.el); }
+    return { el, mounted() { if (stage) stage.start(); }, destroy() { timers.forEach(clearTimeout); if (stage) stage.destroy(); } };
   },
 };
 
@@ -1380,12 +1604,15 @@ const PlayerScreens = {
   },
 
   final(st) {
-    const me = st.me, gauge = makeGauge(); gauge.set(300, false);
-    const t = tierOf(me.credit), acc = Math.round(me.correct / Math.max(1, st.total) * 100);
-    const medal = me.rank === 1 ? '🥇' : me.rank === 2 ? '🥈' : me.rank === 3 ? '🥉' : '🏁';
-    const T = [];
-    const el = h('div', { class: 'gscreen' },
-      h('div', { class: 'report' },
+    const me = st.me, T = []; let stage = null, shown = false;
+    const el = h('div', { class: 'gscreen' });
+    function results() {
+      if (shown) return; shown = true;
+      el.textContent = ''; FX.clear(); AudioEng.setLevel(1);
+      const gauge = makeGauge(); gauge.set(300, false);
+      const acc = Math.round(me.correct / Math.max(1, st.total) * 100);
+      const medal = me.rank === 1 ? '🥇' : me.rank === 2 ? '🥈' : me.rank === 3 ? '🥉' : '🏁';
+      el.append(h('div', { class: 'report' },
         h('div', { class: 'muted', text: 'Game over — final results' }),
         h('div', { class: 'bigrank', text: medal + ' #' + me.rank }),
         h('div', { text: 'of ' + st.playerCount + ' players', class: 'muted' }),
@@ -1398,15 +1625,13 @@ const PlayerScreens = {
         miniBoard(st.top, me.id),
         waitingLine('Host can start a rematch'),
         h('button', { class: 'btn ghost', text: 'Back to home', onclick: () => leaveToHome(false) })));
-    return {
-      el,
-      mounted() {
-        T.push(setTimeout(() => gauge.set(me.credit, true, 1800), 500));
-        if (me.rank <= 3) { T.push(setTimeout(() => { FX.confetti(me.rank === 1 ? 240 : 140); AudioEng.sfx.win(); }, 900)); }
-        else T.push(setTimeout(() => AudioEng.sfx.tier(), 900));
-      },
-      destroy() { T.forEach(clearTimeout); },
-    };
+      T.push(setTimeout(() => gauge.set(me.credit, true, 1800), 500));
+      if (me.rank <= 3 && me.rank !== 1) T.push(setTimeout(() => { FX.confetti(140); AudioEng.sfx.win(); }, 900));
+      else if (me.rank > 3) T.push(setTimeout(() => AudioEng.sfx.tier(), 900));
+    }
+    if (!st.top || !st.top.length) results();
+    else { stage = winnerStage(st.top, { meId: me.id, cta: 'See my results ▶', onDone: results }); el.append(stage.el); }
+    return { el, mounted() { if (stage) stage.start(); }, destroy() { T.forEach(clearTimeout); if (stage) stage.destroy(); } };
   },
 };
 /* ===================== HOME / JOIN / AUDIO DOCK / BOOT ===================== */
@@ -1447,18 +1672,29 @@ const Join = {
 function initAudioDock() {
   const P = AudioEng.prefs;
   const music = $('#btnMusic'), panel = $('#audioPanel'), sw = $('#swSfx'), vol = $('#vol'), tracks = $('#tracks');
+  const isHost = () => !!(Session.cur && Session.cur.role === 'host');
   const sync = () => {
-    music.classList.toggle('off', !P.music);
-    music.textContent = P.music ? '🎵' : '🔇';
-    music.title = P.music ? 'Mute music' : 'Play music';
+    const hm = AudioEng.isHostMuted(), on = P.music && !hm;
+    music.classList.toggle('off', !on);
+    music.textContent = on ? '🎵' : '🔇';
+    music.title = hm ? 'The host turned the music off for everyone' : isHost() && Game.st ? (P.music ? 'Mute music for EVERYONE' : 'Play music') : P.music ? 'Mute music' : 'Play music';
     sw.classList.toggle('on', P.sfx);
     vol.value = Math.round(P.vol * 100);
     $$('.trackbtn', tracks).forEach((b, i) => b.classList.toggle('on', i === P.track));
   };
   AudioEng.TRACKS.forEach((t, i) => tracks.append(h('button', { class: 'trackbtn', onclick: () => { AudioEng.setTrack(i); if (!P.music) AudioEng.setMusic(true); sync(); } },
     h('span', { text: t.icon }), h('span', { text: t.name, style: { flex: 1 } }), h('span', { class: 'eq', style: { visibility: i === P.track && P.music ? 'visible' : 'hidden' } }, h('b'), h('b'), h('b')))));
-  const refreshEq = () => $$('.trackbtn .eq', tracks).forEach((e, i) => { e.style.visibility = i === P.track && P.music ? 'visible' : 'hidden'; });
-  music.onclick = () => { AudioEng.setMusic(!P.music); sync(); refreshEq(); };
+  const refreshEq = () => $$('.trackbtn .eq', tracks).forEach((e, i) => { e.style.visibility = i === P.track && P.music && !AudioEng.isHostMuted() ? 'visible' : 'hidden'; });
+  music.onclick = () => {
+    if (AudioEng.isHostMuted() && !isHost()) { toast('The host turned the music off for everyone 🔇'); return; }
+    if (isHost() && Game.st) { // the host's button is the master switch for the whole game
+      const next = Game.st.musicOn === false;
+      if (next && !P.music) AudioEng.setMusic(true);
+      hostAct('music', { on: next }); return;
+    }
+    AudioEng.setMusic(!P.music); sync(); refreshEq();
+  };
+  window.__syncDock = () => { sync(); refreshEq(); };
   $('#btnPanel').onclick = () => panel.classList.toggle('open');
   vol.oninput = () => AudioEng.setVol(vol.value / 100);
   sw.onclick = () => { AudioEng.setSfx(!P.sfx); sync(); };

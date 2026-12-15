@@ -28,6 +28,7 @@ A small Node.js HTTP server pushes live game state to the host and the players u
 - Node.js (no external packages)
 - HTML, CSS, and JavaScript
 - Server-Sent Events for real-time updates
+- Built with AI assistance (vibe coded with Claude)
 
 ## License
 
